@@ -12,37 +12,37 @@ uniform float u_randomSeed;
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-// Pseudo-random generator seeded by position and seed.
-// Uses the classic sin/fract hash — the specific constants (12.9898, 78.233, 43758.5453)
-// are a well-known GPU hashing choice chosen for their distribution properties, not tuneable.
-float random(vec2 st, float seed) {
-  return fract(sin(dot(st + seed, vec2(12.9898, 78.233))) * 43758.5453);
+const float VHS_LINE_COUNT = 240.0;
+const float STREAK_LENGTH_MINIMUM = 0.4;
+const float STREAK_LENGTH_SPAN = 1.6;
+const float STREAK_NOISE_MIX = 0.35;
+
+float hash(vec2 coordinate) {
+  return fract(sin(dot(coordinate, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+// Oxide shedding shows as short bright horizontal streaks that differ every frame, not as solid blocks.
 void main() {
-  vec2 uv = v_texCoord;
-  vec4 color = texture(u_inputTexture, uv);
-  
-  // Check if this pixel falls in any dropout region
-  for (int i = 0; i < u_dropoutCount; i++) {
-    float seed = u_randomSeed + float(i);
-    
-    // Random dropout center (normalized coordinates)
-    vec2 dropoutCenter = vec2(
-      random(vec2(seed, 0.0), seed),
-      random(vec2(seed, 1.0), seed)
-    );
-    
-    // Convert dropout size from pixels to normalized coordinates
-    vec2 dropoutSize = vec2(u_dropoutSizePx) / u_resolution;
-    
-    // Check if pixel is inside dropout rectangle
-    vec2 delta = abs(uv - dropoutCenter);
-    if (delta.x < dropoutSize.x * 0.5 && delta.y < dropoutSize.y * 0.5) {
-      // Attenuate signal to simulate RF carrier loss from oxide shedding
-      color.rgb *= u_dropoutSignalLossFactor;
+  vec4 color = texture(u_inputTexture, v_texCoord);
+  float lineIndex = floor(v_texCoord.y * VHS_LINE_COUNT);
+
+  for (int streakIndex = 0; streakIndex < u_dropoutCount; streakIndex++) {
+    float streakSeed = u_randomSeed + float(streakIndex) * 7.31;
+    if (hash(vec2(streakSeed, 3.0)) > u_dropoutFrequency) {
+      continue;
+    }
+    float streakLine = floor(hash(vec2(streakSeed, 1.0)) * VHS_LINE_COUNT);
+    if (streakLine != lineIndex) {
+      continue;
+    }
+    float streakStart = hash(vec2(streakSeed, 2.0));
+    float streakLength = u_dropoutSizePx / u_resolution.x * (STREAK_LENGTH_MINIMUM + STREAK_LENGTH_SPAN * hash(vec2(streakSeed, 4.0)));
+    if (v_texCoord.x > streakStart && v_texCoord.x < streakStart + streakLength) {
+      float speckle = hash(vec2(v_texCoord.x * u_resolution.x, streakSeed));
+      float brightness = (1.0 - u_dropoutSignalLossFactor) + STREAK_NOISE_MIX * speckle;
+      color.rgb = mix(color.rgb, vec3(1.0), clamp(brightness + 0.3, 0.0, 1.0));
     }
   }
-  
+
   fragColor = color;
 }

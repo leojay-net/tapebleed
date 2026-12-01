@@ -6,7 +6,7 @@ Tapebleed brings the VHS tape back to life. Drop in any clip, pick a look, and i
 
 It recreates the real failures of a tape: colour bleed, tracking errors, noise along the bottom edge, signal dropouts, a camcorder date stamp, and warbling sound. Let me show you.
 
-This is the live app. I drop in a clip: a calm sunset, perfectly clean.
+This is the live app. I drop in an ordinary clip: children playing in a park, shot on a modern phone, perfectly clean.
 
 Mint Condition barely touches it. Well Loved adds the soft colour and wobble of a favourite tape.
 

@@ -81,8 +81,8 @@ export const DATE_STAMP_TEXT_MAX_LENGTH = 20;
 // Shader tuning constants for Luma/Chroma Pass
 // Physical basis: VHS luma bandwidth ~3 MHz, chroma ~0.5 MHz.
 // At maximum bandwidth (3.0 MHz) blur radius approaches 1 px; at minimum (0.5 MHz) it approaches 8 px.
-export const CHROMA_MAX_BLUR_RADIUS = 8.0;
-export const CHROMA_MIN_BLUR_RADIUS = 1.0;
+export const CHROMA_MAX_BLUR_RADIUS = 28.0;
+export const CHROMA_MIN_BLUR_RADIUS = 4.0;
 
 // Shader tuning constants for Dropout Pass
 // Physical basis: oxide-shedding dropout attenuates the RF carrier to ~30% of nominal,

@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 import { resolve } from 'node:path';
 
 const LIVE_APP_URL = 'https://tapebleed.vercel.app';
-const SOURCE_CLIP_PATH = resolve('demo/source-sunset.mp4');
+const SOURCE_CLIP_PATH = resolve('demo/source-clip.mp4');
 const EXPORT_TIMEOUT_MILLISECONDS = 60_000;
 const PRESET_SETTLE_MILLISECONDS = 800;
 const CHROME_LAUNCH_ARGUMENTS = ['--use-gl=angle', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'];

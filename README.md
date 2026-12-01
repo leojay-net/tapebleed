@@ -78,4 +78,4 @@ src/components/          interface
 
 ## Demo video
 
-`demo/` holds the scripts that produced the demo: `pitch.txt` (narration), `single-take.py` and `align-take.py` (voice-over and timing), `record.mjs` (records the live app with Playwright), `prepare-export.mjs` (exports the finished tape from the live app). The source clip `source-sunset.mp4` is synthesised with ffmpeg and contains no third-party footage.
+`demo/` holds the scripts that produced the demo: `pitch.txt` (narration), `single-take.py` and `align-take.py` (voice-over and timing), `record.mjs` (records the live app with Playwright), `prepare-export.mjs` (exports the finished tape from the live app). The source clip `source-clip.mp4` is 10 seconds of "Dali-Girls-playing-20241229.webm" from Wikimedia Commons, released under CC0.
