@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { statSync } from 'node:fs';
 
 const SAMPLE_VIDEO_PATH = 'tests/fixtures/sample.mp4';
 const VIEWPORTS = [
@@ -7,6 +8,8 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 800 },
 ] as const;
 const MINIMUM_DISTINCT_PIXEL_COLORS = 20;
+const EXPORT_TIMEOUT_MILLISECONDS = 30_000;
+const MINIMUM_EXPORT_BYTES = 10_000;
 
 async function loadSampleVideo(page: Page): Promise<void> {
   await page.goto('/');
@@ -91,4 +94,14 @@ test('a file that is not a video shows the error state with a retry', async ({ p
   await expect(page.getByText('Failed to load video')).toBeVisible();
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('Drop a video clip')).toBeVisible();
+});
+
+test('exporting the clip downloads a playable video file', async ({ page }) => {
+  await loadSampleVideo(page);
+  const downloadPromise = page.waitForEvent('download', { timeout: EXPORT_TIMEOUT_MILLISECONDS });
+  await page.getByRole('button', { name: 'Export video' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\.(webm|mp4)$/);
+  const savedPath = await download.path();
+  expect(statSync(savedPath).size).toBeGreaterThan(MINIMUM_EXPORT_BYTES);
 });

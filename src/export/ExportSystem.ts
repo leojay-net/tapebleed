@@ -10,6 +10,12 @@ export type ExportError =
   | { type: 'UNSUPPORTED_FORMAT'; message: string }
   | { type: 'RECORDING_FAILED'; message: string; cause?: unknown };
 
+const VIDEO_BITS_PER_SECOND = 5_000_000;
+const AUDIO_BITS_PER_SECOND = 128_000;
+const RECORDER_TIMESLICE_MILLISECONDS = 100;
+const PROGRESS_INTERVAL_MILLISECONDS = 100;
+const PERCENT = 100;
+
 export class ExportSystem {
   private mediaRecorder: MediaRecorder | null = null;
   private chunks: Blob[] = [];
@@ -62,8 +68,8 @@ export class ExportSystem {
 
       const options: MediaRecorderOptions = {
         mimeType: format,
-        videoBitsPerSecond: 5_000_000, // 5 Mbps
-        audioBitsPerSecond: 128_000, // 128 kbps
+        videoBitsPerSecond: VIDEO_BITS_PER_SECOND,
+        audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
       };
 
       this.mediaRecorder = new MediaRecorder(combinedStream, options);
@@ -76,25 +82,23 @@ export class ExportSystem {
         }
       };
 
-      this.mediaRecorder.start(100); // 100ms timeslice
+      this.mediaRecorder.start(RECORDER_TIMESLICE_MILLISECONDS);
 
-      // Seek to start and play
       this.videoElement.currentTime = 0;
       this.videoElement.play().catch((err) => {
         console.error('Failed to play video during export:', err);
       });
 
-      // Start progress monitoring
       this.progressInterval = window.setInterval(() => {
         if (this.onProgressCallback && this.videoElement.duration > 0) {
           const progress: ExportProgress = {
             currentTime: this.videoElement.currentTime,
             duration: this.videoElement.duration,
-            percentage: (this.videoElement.currentTime / this.videoElement.duration) * 100,
+            percentage: (this.videoElement.currentTime / this.videoElement.duration) * PERCENT,
           };
           this.onProgressCallback(progress);
         }
-      }, 100);
+      }, PROGRESS_INTERVAL_MILLISECONDS);
 
       return null;
     } catch (error) {
@@ -118,10 +122,8 @@ export class ExportSystem {
         const mimeType = format || 'video/webm';
         const blob = new Blob(this.chunks, { type: mimeType });
 
-        // Pause video element
         this.videoElement.pause();
 
-        // Clear progress interval
         if (this.progressInterval !== null) {
           window.clearInterval(this.progressInterval);
           this.progressInterval = null;
@@ -153,7 +155,6 @@ export class ExportSystem {
     document.body.appendChild(anchor);
     anchor.click();
 
-    // Clean up
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
   }

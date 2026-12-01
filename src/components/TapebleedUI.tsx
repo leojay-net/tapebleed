@@ -35,7 +35,7 @@ export function TapebleedUI() {
 
   // Render loop
   const renderFrame = useCallback((time: number) => {
-    if (pipelineRef.current && uiState.type === 'playing') {
+    if (pipelineRef.current && (uiState.type === 'playing' || uiState.type === 'exporting')) {
       const videoElement = uiState.videoElement;
       if (!videoElement.paused && !videoElement.ended) {
         pipelineRef.current.renderFrame(time);
@@ -203,11 +203,14 @@ export function TapebleedUI() {
       const canvasStream = canvasRef.current.captureStream(60);
       const audioStream = audioChainRef.current.getOutputStream();
 
-      // Create export system
       const exportSystem = new ExportSystem(canvasStream, audioStream, videoElement);
       exportSystemRef.current = exportSystem;
 
-      // Start recording
+      const playbackFinished = new Promise<void>((resolve) => {
+        videoElement.addEventListener('ended', () => resolve(), { once: true });
+      });
+      videoElement.loop = false;
+
       const startError = exportSystem.startRecording((progress: ExportProgress) => {
         setUIState({
           type: 'exporting',
@@ -217,6 +220,7 @@ export function TapebleedUI() {
       });
 
       if (startError) {
+        videoElement.loop = true;
         setUIState({
           type: 'error',
           message: 'Export failed',
@@ -227,17 +231,14 @@ export function TapebleedUI() {
 
       setUIState({ type: 'exporting', videoElement, progress: 0 });
 
-      // Wait for video to finish
-      await new Promise<void>((resolve) => {
-        videoElement.onended = () => resolve();
-      });
+      await playbackFinished;
 
-      // Stop recording
       const blob = await exportSystem.stopRecording();
       exportSystem.downloadBlob(blob);
 
-      // Reset to playing state
+      videoElement.loop = true;
       videoElement.currentTime = 0;
+      await videoElement.play();
       setUIState({ type: 'playing', videoElement });
     } catch (error) {
       setUIState({

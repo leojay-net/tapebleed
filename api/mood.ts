@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { validateParameters } from '../src/core/validation';
+import { validateParameters } from '../src/core/validation.js';
+import { createRateLimiter } from '../server/rateLimiter.js';
 
 // The parameter schema documentation sent in the system prompt.
 // Keep it in sync with the TapeParameters interface and range constants.
@@ -30,8 +31,18 @@ Return a JSON object with exactly these fields (no extra keys):
 }
 `.trim();
 
+const MAXIMUM_MOOD_LENGTH = 200;
+const MAXIMUM_COMPLETION_TOKENS = 700;
+const RATE_LIMIT_MAXIMUM_REQUESTS = 10;
+const RATE_LIMIT_WINDOW_MILLISECONDS = 60_000;
+const UNKNOWN_CLIENT_KEY = 'unknown';
+
+const moodRateLimiter = createRateLimiter(RATE_LIMIT_MAXIMUM_REQUESTS, RATE_LIMIT_WINDOW_MILLISECONDS);
+
 export type MoodErrorCode =
   | 'MISSING_MOOD'
+  | 'MOOD_TOO_LONG'
+  | 'RATE_LIMITED'
   | 'INVALID_MOOD_TYPE'
   | 'MISSING_CONFIG'
   | 'MODEL_REQUEST_FAILED'
@@ -60,6 +71,10 @@ export function validateMoodRequest(body: unknown): { mood: string } | { error: 
 
   if (mood.trim().length === 0) {
     return { error: 'MISSING_MOOD' };
+  }
+
+  if (mood.length > MAXIMUM_MOOD_LENGTH) {
+    return { error: 'MOOD_TOO_LONG' };
   }
 
   return { mood };
@@ -111,6 +126,7 @@ export async function callChatCompletion(
         ],
         response_format: { type: 'json_object' },
         temperature: 0.7,
+        max_tokens: MAXIMUM_COMPLETION_TOKENS,
       }),
     });
   } catch (networkError: unknown) {
@@ -175,6 +191,13 @@ export default async function handler(
 ): Promise<void> {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'METHOD_NOT_ALLOWED' });
+    return;
+  }
+
+  const forwardedFor = req.headers['x-forwarded-for'];
+  const clientKey = (Array.isArray(forwardedFor) ? forwardedFor[0] : forwardedFor?.split(',')[0]) ?? UNKNOWN_CLIENT_KEY;
+  if (!moodRateLimiter.isAllowed(clientKey.trim(), Date.now())) {
+    res.status(429).json({ error: 'RATE_LIMITED' } satisfies MoodErrorBody);
     return;
   }
 

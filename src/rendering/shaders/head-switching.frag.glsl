@@ -17,10 +17,8 @@ void main() {
   // Calculate pixel Y coordinate
   float pixelY = uv.y * u_resolution.y;
   
-  // Head switching noise appears at bottom of frame
-  float switchingBandTop = u_resolution.y - u_headSwitchingNoiseHeight;
-  
-  if (pixelY > switchingBandTop) {
+  // WebGL texture coordinates start at the bottom edge, where the head-switching band sits on a real tape.
+  if (pixelY < u_headSwitchingNoiseHeight) {
     // Generate time-varying noise
     float noise = fract(sin(dot(uv + u_time * 0.001, vec2(12.9898, 78.233))) * 43758.5453);
     

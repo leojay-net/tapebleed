@@ -40,7 +40,7 @@ import {
   LOW_PASS_CUTOFF_MIN,
   LOW_PASS_CUTOFF_MAX,
   TapeParameters,
-} from './parameters';
+} from './parameters.js';
 
 export const TapeParametersSchema = z.object({
   // Luma/Chroma Pass parameters
