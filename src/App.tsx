@@ -1,10 +1,7 @@
+import { TapebleedUI } from './components/TapebleedUI';
+
 function App() {
-  return (
-    <div>
-      <h1>Tapebleed</h1>
-      <p>VHS tape effect application</p>
-    </div>
-  );
+  return <TapebleedUI />;
 }
 
 export default App;

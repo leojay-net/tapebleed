@@ -1,0 +1,86 @@
+/* Design Tokens: Haunted VCR Front Panel */
+
+:root {
+  /* Color tokens */
+  --color-primary: #ffb347; /* phosphor amber */
+  --color-bg-dark: #0a0a0a; /* near-black */
+  --color-bg-light: #1a1a1a; /* slightly lighter black */
+  --color-text-primary: #f5f1e8; /* bone */
+  --color-text-secondary: #9a9388; /* dimmed bone */
+  --color-error: #d93025; /* tape-error red */
+  --color-focus: #ffb347; /* phosphor amber for focus rings */
+  
+  /* Neutral scale */
+  --color-neutral-0: #0a0a0a;
+  --color-neutral-1: #1a1a1a;
+  --color-neutral-2: #2a2a2a;
+  --color-neutral-3: #3a3a3a;
+  --color-neutral-4: #4a4a4a;
+  --color-neutral-5: #6a6a6a;
+  --color-neutral-6: #9a9388;
+  --color-neutral-7: #c5bfb3;
+  --color-neutral-8: #e0dbd1;
+  --color-neutral-9: #f5f1e8;
+
+  /* Spacing scale */
+  --space-xs: 0.25rem; /* 4px */
+  --space-sm: 0.5rem;  /* 8px */
+  --space-md: 1rem;    /* 16px */
+  --space-lg: 1.5rem;  /* 24px */
+  --space-xl: 2rem;    /* 32px */
+  --space-2xl: 3rem;   /* 48px */
+  --space-3xl: 4rem;   /* 64px */
+
+  /* Typography tokens */
+  --font-display: 'Rajdhani', sans-serif;
+  --font-text: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 2rem;      /* 32px */
+  --text-4xl: 2.5rem;    /* 40px */
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Motion tokens */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 400ms;
+  
+  --easing: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --easing-in: cubic-bezier(0.4, 0.0, 1, 1);
+  --easing-out: cubic-bezier(0.0, 0.0, 0.2, 1);
+
+  /* Border radius */
+  --radius-sm: 0.125rem; /* 2px */
+  --radius-md: 0.25rem;  /* 4px */
+  --radius-lg: 0.5rem;   /* 8px */
+
+  /* Touch target */
+  --touch-target-min: 44px;
+
+  /* Focus ring */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
+/* Reduced motion override */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+  }
+}

@@ -1,0 +1,19 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- VHS tape cassette mark -->
+  <!-- Outer shell -->
+  <rect x="4" y="8" width="32" height="24" rx="2" stroke="#ffb347" stroke-width="2" fill="none"/>
+  
+  <!-- Tape reels -->
+  <circle cx="13" cy="20" r="5" stroke="#ffb347" stroke-width="2" fill="none"/>
+  <circle cx="27" cy="20" r="5" stroke="#ffb347" stroke-width="2" fill="none"/>
+  
+  <!-- Reel centers -->
+  <circle cx="13" cy="20" r="2" fill="#ffb347"/>
+  <circle cx="27" cy="20" r="2" fill="#ffb347"/>
+  
+  <!-- Tape window -->
+  <rect x="10" y="26" width="20" height="2" fill="#ffb347" opacity="0.5"/>
+  
+  <!-- Tracking error glitch line -->
+  <line x1="4" y1="16" x2="36" y2="16" stroke="#d93025" stroke-width="1" opacity="0.6"/>
+</svg>

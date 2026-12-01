@@ -1,0 +1,80 @@
+.export-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-xl);
+  background-color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  color: var(--color-bg-dark);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.5px;
+  transition: all var(--duration-normal) var(--easing);
+  width: 100%;
+}
+
+.export-button:hover:not(:disabled) {
+  background-color: #ffc670;
+  border-color: #ffc670;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 179, 71, 0.3);
+}
+
+.export-button:active:not(:disabled) {
+  transform: translateY(0);
+  background-color: #ffa020;
+  border-color: #ffa020;
+  box-shadow: 0 2px 6px rgba(255, 179, 71, 0.2);
+}
+
+.export-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.export-button-icon,
+.export-button-spinner {
+  width: 24px;
+  height: 24px;
+}
+
+.export-button-spinner {
+  animation: spin var(--duration-slow) linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .export-button-spinner {
+    animation: none;
+  }
+  
+  .export-button:hover:not(:disabled) {
+    transform: none;
+  }
+  
+  .export-button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+.export-button-text {
+  flex: 1;
+}
+
+.export-button-progress {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+}
