@@ -177,3 +177,12 @@ export const PRESET_CURSED_TAPE: TapeParameters = {
   saturationAmount: 0.9,
   lowPassCutoffHz: 4000.0,
 };
+
+// Audio used in restore mode: the tape chain is present but contributes no hiss, flutter, saturation or band-limiting.
+export const CLEAN_AUDIO_PARAMETERS: TapeParameters = {
+  ...PRESET_MINT_CONDITION,
+  tapeHissGainDb: TAPE_HISS_GAIN_MIN,
+  wowFlutterDepth: WOW_FLUTTER_DEPTH_MIN,
+  saturationAmount: SATURATION_MIN,
+  lowPassCutoffHz: LOW_PASS_CUTOFF_MAX,
+};

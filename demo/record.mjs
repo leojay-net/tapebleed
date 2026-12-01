@@ -13,7 +13,7 @@ const LIVE_APP_URL = 'https://tapebleed.vercel.app';
 const VIEWPORT = { width: 1440, height: 900 };
 const BUILD_DIRECTORY = resolve('demo/build');
 const FONT_DIRECTORY_URL = pathToFileURL(resolve('node_modules/@fontsource')).href;
-const SOURCE_CLIP_PATH = resolve('demo/source-clip.mp4');
+const SOURCE_CLIP_PATH = resolve('demo/source-tape.mp4');
 const FINISHED_TAPE_PATH = resolve('demo/build/finished-tape.webm');
 const PITCH_SEGMENT_COUNT = 4;
 const FINISHED_SEGMENT_INDEX = 9;
@@ -54,32 +54,37 @@ async function holdSegment(page, segmentIndex, startedAtMilliseconds) {
 }
 
 async function runLiveSegment(page, segmentIndex) {
-  const clickPreset = (name) => page.getByRole('button', { name }).click();
   const half = segmentDurationMilliseconds(segmentIndex) / 2;
+  const compareSlider = page.getByLabel('Compare with original');
   switch (segmentIndex) {
     case 4:
       await page.setInputFiles('input[type="file"]', SOURCE_CLIP_PATH);
       break;
     case 5:
-      await clickPreset('Mint Condition');
-      await page.waitForTimeout(half);
-      await clickPreset('Well Loved');
+      await compareSlider.scrollIntoViewIfNeeded();
+      for (const position of ['0.9', '0.7', '0.5', '0.3', '0.1']) {
+        await compareSlider.fill(position);
+        await page.waitForTimeout(half / 4);
+      }
       break;
-    case 6:
-      await clickPreset('Cursed Tape');
-      break;
-    case 7: {
-      const slider = page.getByRole('slider', { name: 'Chroma Bleed Strength' });
-      await slider.scrollIntoViewIfNeeded();
-      await slider.focus();
-      for (let step = 0; step < 6; step += 1) {
-        await page.keyboard.press('ArrowRight');
-        await page.waitForTimeout(half / 6);
+    case 6: {
+      await compareSlider.fill('0');
+      const sharpness = page.getByLabel('Sharpness');
+      await sharpness.scrollIntoViewIfNeeded();
+      for (const value of ['0', '0.3', '0.6', '1', '0.6']) {
+        await sharpness.fill(value);
+        await page.waitForTimeout(half / 3);
       }
       break;
     }
-    case 8:
+    case 7:
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      await page.getByRole('button', { name: 'Age' }).click();
+      await page.waitForTimeout(half);
+      await page.getByRole('button', { name: 'Cursed Tape' }).click();
+      break;
+    case 8:
+      await page.getByRole('button', { name: 'Restore' }).click();
       await page.getByRole('button', { name: 'Export video' }).click();
       break;
     default:

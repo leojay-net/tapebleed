@@ -7,7 +7,9 @@ export type PipelineResult<T> =
   | { success: true; value: T }
   | { success: false; error: PipelineError };
 
-export type UniformValue = number | boolean | readonly [number, number];
+export type UniformValue = number | boolean | readonly [number, number] | readonly [number, number, number];
+
+export type ViewportSize = readonly [number, number];
 
 export class ShaderPass {
   private gl: WebGL2RenderingContext;
@@ -210,6 +212,13 @@ export class ShaderPass {
   ): void {
     const gl = this.gl;
     if (typeof value === 'object') {
+      if (value.length === 3) {
+        if (glType !== gl.FLOAT_VEC3) {
+          throw new Error(`Uniform ${name} in pass ${this.passName} is not a vec3`);
+        }
+        gl.uniform3f(location, value[0], value[1], value[2]);
+        return;
+      }
       if (glType !== gl.FLOAT_VEC2) {
         throw new Error(`Uniform ${name} in pass ${this.passName} is not a vec2`);
       }
@@ -226,7 +235,11 @@ export class ShaderPass {
     }
   }
 
-  render(inputTexture: WebGLTexture, outputFramebuffer: WebGLFramebuffer | null): void {
+  render(
+    inputTexture: WebGLTexture,
+    outputFramebuffer: WebGLFramebuffer | null,
+    viewportSize?: ViewportSize
+  ): void {
     if (!this.program || !this.vertexBuffer) {
       return;
     }
@@ -235,6 +248,9 @@ export class ShaderPass {
 
     // Bind output framebuffer (null means canvas)
     gl.bindFramebuffer(gl.FRAMEBUFFER, outputFramebuffer);
+    if (viewportSize) {
+      gl.viewport(0, 0, viewportSize[0], viewportSize[1]);
+    }
 
     // Use shader program
     gl.useProgram(this.program);

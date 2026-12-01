@@ -67,8 +67,27 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
+test('restore is the default mode and its sliders change the picture settings', async ({ page }) => {
+  await loadSampleVideo(page);
+  await expect(page.getByRole('heading', { name: 'Restoration' })).toBeVisible();
+  const sharpnessSlider = page.getByLabel('Sharpness');
+  await sharpnessSlider.fill('1');
+  await expect(sharpnessSlider).toHaveValue('1');
+  await page.getByRole('button', { name: 'Reset to automatic' }).click();
+  await expect(sharpnessSlider).toHaveValue('0.6');
+});
+
+test('switching to age mode shows the presets and switching back restores the restore controls', async ({ page }) => {
+  await loadSampleVideo(page);
+  await page.getByRole('button', { name: 'Age' }).click();
+  await expect(page.getByRole('button', { name: 'Cursed Tape' })).toBeVisible();
+  await page.getByRole('button', { name: 'Restore' }).click();
+  await expect(page.getByRole('heading', { name: 'Restoration' })).toBeVisible();
+});
+
 test('choosing the cursed tape preset changes the controls', async ({ page }) => {
   await loadSampleVideo(page);
+  await page.getByRole('button', { name: 'Age' }).click();
   const lumaSlider = page.getByLabel('Luma Gain Reduction');
   const before = await lumaSlider.inputValue();
   await page.getByRole('button', { name: 'Cursed Tape' }).click();
@@ -78,6 +97,7 @@ test('choosing the cursed tape preset changes the controls', async ({ page }) =>
 test('an unavailable mood service shows a clear error and keeps the app usable', async ({ page }) => {
   await page.route('**/api/mood', (route) => route.fulfill({ status: 503, body: '{}' }));
   await loadSampleVideo(page);
+  await page.getByRole('button', { name: 'Age' }).click();
   await page.getByPlaceholder(/home video/i).fill('a haunted hallway');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('status')).toContainText(/unavailable/i);

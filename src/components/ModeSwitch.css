@@ -1,0 +1,48 @@
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  background-color: var(--color-bg-light);
+  border: 1px solid var(--color-neutral-2);
+  border-radius: var(--radius-md);
+}
+
+.mode-switch-button {
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.5px;
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--motion-fast), color var(--motion-fast);
+}
+
+.mode-switch-button:hover:not(:disabled) {
+  background-color: var(--color-neutral-2);
+}
+
+.mode-switch-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.mode-switch-button[aria-pressed='true'] {
+  background-color: var(--color-primary);
+  color: var(--color-bg-dark);
+}
+
+.mode-switch-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-switch-button {
+    transition: none;
+  }
+}

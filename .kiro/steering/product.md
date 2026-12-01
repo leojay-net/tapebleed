@@ -4,7 +4,7 @@ inclusion: always
 
 # Product: Tapebleed
 
-Tapebleed resurrects the VHS tape. You drop in any modern video clip, describe a mood ("a 1993 home video found in a haunted house"), and Tapebleed turns it into footage that looks and sounds like it was recorded on a worn VHS cassette: tracking errors, chroma bleed, head-switching noise at the bottom of the frame, tape dropouts, a camcorder date stamp, warbling audio.
+Tapebleed resurrects old VHS footage. Its main mode restores a digitised tape (colour, noise, dropouts, bottom static band, sharpness, upscaling). Its second mode, Age, does the reverse: you drop in a modern clip, describe a mood ("a 1993 home video found in a haunted house"), and Tapebleed turns it into footage that looks and sounds like it was recorded on a worn VHS cassette: tracking errors, chroma bleed, head-switching noise at the bottom of the frame, tape dropouts, a camcorder date stamp, warbling audio.
 
 Kiroween category: **Resurrection** (a dead technology brought back with modern tools). Secondary fit: Costume Contest (the interface itself is a haunted VCR).
 

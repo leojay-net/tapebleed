@@ -4,6 +4,9 @@ import headSwitchingShader from './head-switching.frag.glsl?raw';
 import dropoutShader from './dropout.frag.glsl?raw';
 import jitterShader from './jitter.frag.glsl?raw';
 import dateStampShader from './date-stamp.frag.glsl?raw';
+import restoreRepairShader from './restore-repair.frag.glsl?raw';
+import restoreDenoiseShader from './restore-denoise.frag.glsl?raw';
+import restoreEnhanceShader from './restore-enhance.frag.glsl?raw';
 
 export const LUMA_CHROMA_SHADER = lumaChromaShader;
 export const TRACKING_ERROR_SHADER = trackingErrorShader;
@@ -11,6 +14,15 @@ export const HEAD_SWITCHING_SHADER = headSwitchingShader;
 export const DROPOUT_SHADER = dropoutShader;
 export const JITTER_SHADER = jitterShader;
 export const DATE_STAMP_SHADER = dateStampShader;
+export const RESTORE_REPAIR_SHADER = restoreRepairShader;
+export const RESTORE_DENOISE_SHADER = restoreDenoiseShader;
+export const RESTORE_ENHANCE_SHADER = restoreEnhanceShader;
+
+export const RESTORE_SHADER_UNIFORMS = {
+  REPAIR: ['u_inputTexture', 'u_texelSize', 'u_cropFraction', 'u_dropoutRepair', 'u_channelGain', 'u_blackPoint', 'u_whitePoint'],
+  DENOISE: ['u_inputTexture', 'u_historyTexture', 'u_texelSize', 'u_noiseReduction', 'u_hasHistory'],
+  ENHANCE: ['u_inputTexture', 'u_originalTexture', 'u_comparePosition', 'u_cropFraction', 'u_texelSize', 'u_sharpness', 'u_chromaShiftTexels'],
+} as const;
 
 export const SHADER_UNIFORMS = {
   LUMA_CHROMA: [

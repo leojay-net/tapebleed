@@ -1,3 +1,4 @@
+import type { FramePipeline } from './FramePipeline';
 import { ShaderPass, type PipelineError, type PipelineResult } from './ShaderPass';
 import {
   LUMA_CHROMA_SHADER,
@@ -23,7 +24,7 @@ export type { PipelineError, PipelineResult };
 const DATE_STAMP_PASS_INDEX = 5;
 const FONT_TEXTURE_UNIT = 1;
 
-export class TapePipeline {
+export class TapePipeline implements FramePipeline {
   private gl: WebGL2RenderingContext;
   private canvas: HTMLCanvasElement;
   private videoElement: HTMLVideoElement;

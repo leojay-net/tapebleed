@@ -1,19 +1,19 @@
-The home videos of the nineties are fading. The tapes are wearing out, and with them goes a whole look: warm smeared colour, a wobbling picture, the hum of a camcorder.
+Somewhere in a drawer, there is a box of old tapes. Birthdays, weddings, a first day of school. The tapes are wearing out, and the machines that play them are gone.
 
-Filmmakers, musicians and horror creators all want that look. Today they buy plugin packs, or spend hours tweaking an editor, and it rarely feels like a real tape.
+Digitising them saves the footage, but it still looks tired: a pink colour cast, a soft and noisy picture, white streaks from tape damage, and a band of static along the bottom edge.
 
-Tapebleed brings the VHS tape back to life. Drop in any clip, pick a look, and it becomes a worn cassette in real time, right in your browser. Nothing is ever uploaded.
+Tapebleed restores that footage in your browser. Drop in the file, and the cleanup starts at once. Nothing is uploaded, so your family videos stay private.
 
-It recreates the real failures of a tape: colour bleed, tracking errors, noise along the bottom edge, signal dropouts, a camcorder date stamp, and warbling sound. Let me show you.
+It corrects the colour cast, smooths the noise, repairs dropout streaks, hides the static band, realigns the smeared colour, sharpens the picture, and enlarges it.
 
-This is the live app. I drop in an ordinary clip: children playing in a park, shot on a modern phone, perfectly clean.
+Here is the live app, with a real camcorder tape from 1988. I drop the file in, and the restoration is already running.
 
-Mint Condition barely touches it. Well Loved adds the soft colour and wobble of a favourite tape.
+Drag the compare slider, and you can see the original on the left and the restored picture on the right.
 
-Cursed Tape is a ruined cassette. Dropouts tear through the picture, the tracking slips, and a band of noise crawls along the bottom edge.
+Every step has its own slider, so you can tune the colour, the noise, and the sharpness by hand.
 
-Every setting is also a slider, so I can push the colour bleed and tracking error by hand.
+And for the opposite, there is Age mode. It turns clean footage into a worn tape, for filmmakers who want that look.
 
-When it looks right, Export records the processed picture and sound straight to a video file.
+Back in Restore mode, Export saves the cleaned video, with sound, as a file you can keep.
 
-And here is the finished tape, ready to share. Tapebleed is open source, and live now. Bring your old tapes back.
+Here is the restored tape, ready to keep. It cannot invent detail that was never recorded, but it gives old memories a clean second life. Tapebleed is open source and live now.

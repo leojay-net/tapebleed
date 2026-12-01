@@ -5,39 +5,40 @@
 
 const SCENES = [
   `<section class="scene" data-scene="0">
-    <p class="eyebrow">1993</p>
-    <h1>The look of a generation is fading.</h1>
-    <p class="lead rise" style="--order:1">Camcorder tapes wear out. The smeared colour, the wobble and the hum go with them.</p>
+    <p class="eyebrow">A box in a drawer</p>
+    <h1>Your family tapes are fading.</h1>
+    <p class="lead rise" style="--order:1">Birthdays, weddings, first days of school. The tapes wear out and the players are gone.</p>
     <div class="reels rise" style="--order:2"><span></span><span></span></div>
   </section>`,
   `<section class="scene" data-scene="1">
     <p class="eyebrow">The problem</p>
-    <h1>Everyone wants the look. Nobody can get it easily.</h1>
+    <h1>Digitising saves the file. It does not fix the picture.</h1>
     <ul class="cards">
-      <li class="card rise" style="--order:1"><strong>Plugin packs</strong><span>Paid, generic, never quite right.</span></li>
-      <li class="card rise" style="--order:2"><strong>Hours in an editor</strong><span>Layer after layer of manual tweaks.</span></li>
-      <li class="card rise" style="--order:3"><strong>Never a real tape</strong><span>It looks like a filter, not a failing cassette.</span></li>
+      <li class="card rise" style="--order:1"><strong>Colour cast</strong><span>Everything drifts pink or green.</span></li>
+      <li class="card rise" style="--order:2"><strong>Soft and noisy</strong><span>Grain and smeared colour hide the faces.</span></li>
+      <li class="card rise" style="--order:3"><strong>Tape damage</strong><span>White streaks and static along the bottom edge.</span></li>
     </ul>
   </section>`,
   `<section class="scene" data-scene="2">
     <p class="eyebrow">The answer</p>
     <h1 class="wordmark">TAPEBLEED</h1>
     <ul class="cards">
-      <li class="card rise" style="--order:1"><strong>Drop in any clip</strong><span>Any video from your phone or camera.</span></li>
-      <li class="card rise" style="--order:2"><strong>Pick a look</strong><span>Mint, well loved, or cursed.</span></li>
-      <li class="card rise" style="--order:3"><strong>Runs in your browser</strong><span>Real time. Nothing is uploaded.</span></li>
+      <li class="card rise" style="--order:1"><strong>Drop in the file</strong><span>Any digitised tape in mp4, mov or webm.</span></li>
+      <li class="card rise" style="--order:2"><strong>Cleaned up at once</strong><span>Automatic, in real time.</span></li>
+      <li class="card rise" style="--order:3"><strong>Private by design</strong><span>Runs in your browser. Nothing is uploaded.</span></li>
     </ul>
   </section>`,
   `<section class="scene" data-scene="3">
-    <p class="eyebrow">What it recreates</p>
-    <h1>The real failures of a tape.</h1>
+    <p class="eyebrow">What it repairs</p>
+    <h1>Seven fixes, one pass.</h1>
     <ul class="chips">
-      <li class="chip rise" style="--order:1">Colour bleed</li>
-      <li class="chip rise" style="--order:2">Tracking errors</li>
-      <li class="chip rise" style="--order:3">Head-switching noise</li>
-      <li class="chip rise" style="--order:4">Signal dropouts</li>
-      <li class="chip rise" style="--order:5">Camcorder date stamp</li>
-      <li class="chip rise" style="--order:6">Warbling sound</li>
+      <li class="chip rise" style="--order:1">Colour cast</li>
+      <li class="chip rise" style="--order:2">Noise</li>
+      <li class="chip rise" style="--order:3">Dropout streaks</li>
+      <li class="chip rise" style="--order:4">Bottom static band</li>
+      <li class="chip rise" style="--order:5">Smeared colour</li>
+      <li class="chip rise" style="--order:6">Soft detail</li>
+      <li class="chip rise" style="--order:7">Upscaled 2x</li>
     </ul>
   </section>`,
 ];

@@ -59,7 +59,7 @@ interface SliderProps {
   unit?: string;
 }
 
-function Slider({ label, value, min, max, step, onChange, disabled, unit }: SliderProps) {
+export function Slider({ label, value, min, max, step, onChange, disabled, unit }: SliderProps) {
   return (
     <div className="slider-control">
       <label className="slider-label">

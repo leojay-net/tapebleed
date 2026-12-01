@@ -6,9 +6,9 @@ import { chromium } from '@playwright/test';
 import { resolve } from 'node:path';
 
 const LIVE_APP_URL = 'https://tapebleed.vercel.app';
-const SOURCE_CLIP_PATH = resolve('demo/source-clip.mp4');
+const SOURCE_CLIP_PATH = resolve('demo/source-tape.mp4');
 const EXPORT_TIMEOUT_MILLISECONDS = 60_000;
-const PRESET_SETTLE_MILLISECONDS = 800;
+const SETTLE_MILLISECONDS = 1500;
 const CHROME_LAUNCH_ARGUMENTS = ['--use-gl=angle', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'];
 
 const outputPath = process.argv[2];
@@ -20,8 +20,7 @@ const browser = await chromium.launch({ channel: 'chrome', args: CHROME_LAUNCH_A
 const page = await (await browser.newContext({ acceptDownloads: true })).newPage();
 await page.goto(LIVE_APP_URL, { waitUntil: 'networkidle' });
 await page.setInputFiles('input[type="file"]', SOURCE_CLIP_PATH);
-await page.getByRole('button', { name: 'Cursed Tape' }).click();
-await page.waitForTimeout(PRESET_SETTLE_MILLISECONDS);
+await page.waitForTimeout(SETTLE_MILLISECONDS);
 const [download] = await Promise.all([
   page.waitForEvent('download', { timeout: EXPORT_TIMEOUT_MILLISECONDS }),
   page.getByRole('button', { name: 'Export video' }).click(),
