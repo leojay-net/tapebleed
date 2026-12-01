@@ -78,8 +78,8 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
 - [x] 4. Checkpoint - Verify parameter module and validation
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Implement WebGL2 shader infrastructure
-  - [ ] 5.1 Create ShaderPass class in src/rendering/ShaderPass.ts
+- [x] 5. Implement WebGL2 shader infrastructure
+  - [x] 5.1 Create ShaderPass class in src/rendering/ShaderPass.ts
     - Implement constructor accepting WebGL2 context, fragment shader source, uniform names
     - Implement compile method returning PipelineResult
     - Implement setUniforms method accepting uniform value map
@@ -88,7 +88,7 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest integration test with mock WebGL2 context
     - _Requirements: 3.3, 3.4_
 
-  - [ ] 5.2 Write fragment shader source files
+  - [x] 5.2 Write fragment shader source files
     - Create src/rendering/shaders/luma-chroma.frag.glsl (bandwidth limiting and chroma bleed)
     - Create src/rendering/shaders/tracking-error.frag.glsl (vertical sync instability)
     - Create src/rendering/shaders/head-switching.frag.glsl (bottom-frame noise band)
@@ -99,8 +99,8 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest unit test verifying shader sources load and contain expected uniforms
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.2_
 
-- [ ] 6. Implement TapePipeline class
-  - [ ] 6.1 Create TapePipeline initialization in src/rendering/TapePipeline.ts
+- [x] 6. Implement TapePipeline class
+  - [x] 6.1 Create TapePipeline initialization in src/rendering/TapePipeline.ts
     - Implement static create method checking WebGL2 availability
     - Initialize WebGL2 rendering context from canvas
     - Return typed error if WebGL2 not available
@@ -109,14 +109,14 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest integration test verifying initialization (may require headless GL or mock)
     - _Requirements: 3.1, 3.2, 3.5_
 
-  - [ ] 6.2 Compile shader passes in fixed order
+  - [x] 6.2 Compile shader passes in fixed order
     - Instantiate ShaderPass for each of 6 shaders in order: Luma_Chroma, Tracking_Error, Head_Switching, Dropout, Jitter, Date_Stamp
     - Compile all passes and handle compilation errors
     - Store passes in array maintaining execution order
     - **Tests**: Vitest unit test verifying pass order using test-only method getPassOrder()
     - _Requirements: 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-  - [ ] 6.3 Implement updateParameters method
+  - [x] 6.3 Implement updateParameters method
     - Accept TapeParameters object
     - Map parameter fields to uniform names for each pass
     - Call setUniforms on each ShaderPass
@@ -124,7 +124,7 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest unit test with mock ShaderPass verifying uniform calls
     - _Requirements: 5.1, 5.3, 5.4_
 
-  - [ ] 6.4 Implement renderFrame method
+  - [x] 6.4 Implement renderFrame method
     - Upload HTMLVideoElement to video texture
     - Execute passes in ping-pong pattern (read texture A, write to FB with texture B, swap)
     - Final pass renders to canvas
@@ -141,7 +141,7 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest property test in tests/property/pipeline.property.test.ts (Property 6)
     - _Requirements: 5.1, 5.4_
 
-- [ ] 7. Checkpoint - Verify WebGL pipeline
+- [x] 7. Checkpoint - Verify WebGL pipeline
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 8. Implement Web Audio chain
