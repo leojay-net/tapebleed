@@ -5,6 +5,8 @@ uniform sampler2D u_inputTexture;
 uniform float u_lumaGainReduction;
 uniform float u_chromaBandwidthMHz;
 uniform float u_chromaBleedStrength;
+uniform float u_chromaMaxBlurRadius;
+uniform float u_chromaMinBlurRadius;
 uniform vec2 u_resolution;
 
 in vec2 v_texCoord;
@@ -21,13 +23,11 @@ void main() {
   // Apply luma gain reduction (simulates tape aging)
   luma *= (1.0 - u_lumaGainReduction);
   
-  // Horizontal blur for chroma bandwidth limiting
-  // Lower bandwidth = wider blur radius
-  // Map chromaBandwidthMHz (0.5-3.0) to blur radius (8.0-1.0 pixels)
-  float maxBlurRadius = 8.0;
-  float minBlurRadius = 1.0;
+  // Horizontal blur for chroma bandwidth limiting.
+  // Lower bandwidth = wider blur radius.
+  // Map chromaBandwidthMHz (min-max) to blur radius (max-min pixels) via uniforms.
   float normalizedBandwidth = (u_chromaBandwidthMHz - 0.5) / 2.5;
-  float blurRadius = mix(maxBlurRadius, minBlurRadius, normalizedBandwidth);
+  float blurRadius = mix(u_chromaMaxBlurRadius, u_chromaMinBlurRadius, normalizedBandwidth);
   
   // Simple horizontal box blur for chroma
   vec3 blurredChroma = vec3(0.0);

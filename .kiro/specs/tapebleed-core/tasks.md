@@ -144,8 +144,8 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
 - [x] 7. Checkpoint - Verify WebGL pipeline
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 8. Implement Web Audio chain
-  - [ ] 8.1 Create AudioChain class in src/audio/AudioChain.ts
+- [x] 8. Implement Web Audio chain
+  - [x] 8.1 Create AudioChain class in src/audio/AudioChain.ts
     - Implement constructor accepting HTMLVideoElement
     - Initialize Web Audio API context
     - Create MediaElementAudioSourceNode from video element
@@ -158,7 +158,7 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest integration test verifying node graph structure
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6_
 
-  - [ ] 8.2 Implement updateParameters method for audio
+  - [x] 8.2 Implement updateParameters method for audio
     - Accept TapeParameters object
     - Update lowPassFilter frequency from lowPassCutoffHz parameter
     - Update LFO frequency and gain from wowFrequencyHz and wowFlutterDepth parameters
@@ -169,12 +169,12 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest unit test with mock audio nodes verifying parameter updates
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
-  - [ ] 8.3 Implement getOutputStream method
+  - [x] 8.3 Implement getOutputStream method
     - Return MediaStream from MediaStreamAudioDestinationNode
     - **Tests**: Vitest unit test verifying stream output
     - _Requirements: 9.2_
 
-  - [ ]* 8.4 Write property-based test for audio node configuration
+  - [x]* 8.4 Write property-based test for audio node configuration
     - **Property 7: Audio Node Configuration Correctness** - All audio nodes match TapeParameters fields
     - Use fast-check to generate valid TapeParameters
     - Mock audio node setters to capture parameter updates
@@ -183,11 +183,11 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest property test in tests/property/audio.property.test.ts (Property 7)
     - _Requirements: 8.1, 8.2, 8.3, 8.4_
 
-- [ ] 9. Checkpoint - Verify audio chain
+- [x] 9. Checkpoint - Verify audio chain
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 10. Implement mood-to-parameters serverless route
-  - [ ] 10.1 Create mood route handler in api/mood.ts
+- [x] 10. Implement mood-to-parameters serverless route
+  - [x] 10.1 Create mood route handler in api/mood.ts
     - Import VercelRequest, VercelResponse types
     - Validate HTTP method (POST only)
     - Parse request body and validate mood field presence and type
@@ -195,13 +195,13 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest unit test for request validation logic (extracted function)
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-  - [ ] 10.2 Implement environment variable configuration
+  - [x] 10.2 Implement environment variable configuration
     - Read MOOD_MODEL_BASE_URL, MOOD_MODEL_API_KEY, MOOD_MODEL_NAME from process.env
     - Return HTTP 503 with MISSING_CONFIG error if any variable is missing
     - **Tests**: Vitest unit test verifying environment checks
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
-  - [ ] 10.3 Implement OpenAI-compatible chat completion call
+  - [x] 10.3 Implement OpenAI-compatible chat completion call
     - Construct prompt with mood string and parameter schema documentation
     - Call chat completion endpoint with fetch
     - Handle network failures with HTTP 502 and MODEL_REQUEST_FAILED error
@@ -210,14 +210,14 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest integration test with mocked fetch responses
     - _Requirements: 11.5, 11.6, 12.4, 12.5_
 
-  - [ ] 10.4 Implement response validation
+  - [x] 10.4 Implement response validation
     - Validate parsed response with validateParameters from validation module
     - Return HTTP 200 with validated TapeParameters on success
     - Return HTTP 422 with VALIDATION_FAILED error if validation fails
     - **Tests**: Vitest unit test for validation logic
     - _Requirements: 12.1, 12.2, 12.3_
 
-  - [ ]* 10.5 Write property-based test for mood response handling
+  - [x]* 10.5 Write property-based test for mood response handling
     - **Property 8: Mood Response Validation Handling** - All AI responses are correctly validated
     - Use fast-check to generate valid and invalid parameter objects
     - Test that valid responses return HTTP 200 with parameters
@@ -227,7 +227,7 @@ The implementation follows the technology stack: Vite + React + TypeScript (stri
     - **Tests**: Vitest property test in tests/property/mood.property.test.ts (Property 8)
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
-- [ ] 11. Checkpoint - Verify mood route
+- [x] 11. Checkpoint - Verify mood route
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 12. Implement export system

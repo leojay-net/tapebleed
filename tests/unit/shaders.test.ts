@@ -55,6 +55,8 @@ describe('Shader Uniforms', () => {
     expect(SHADER_UNIFORMS.LUMA_CHROMA).toContain('u_lumaGainReduction');
     expect(SHADER_UNIFORMS.LUMA_CHROMA).toContain('u_chromaBandwidthMHz');
     expect(SHADER_UNIFORMS.LUMA_CHROMA).toContain('u_chromaBleedStrength');
+    expect(SHADER_UNIFORMS.LUMA_CHROMA).toContain('u_chromaMaxBlurRadius');
+    expect(SHADER_UNIFORMS.LUMA_CHROMA).toContain('u_chromaMinBlurRadius');
     expect(SHADER_UNIFORMS.LUMA_CHROMA).toContain('u_resolution');
   });
 
@@ -84,6 +86,7 @@ describe('Shader Uniforms', () => {
     expect(SHADER_UNIFORMS.DROPOUT).toContain('u_dropoutFrequency');
     expect(SHADER_UNIFORMS.DROPOUT).toContain('u_dropoutSizePx');
     expect(SHADER_UNIFORMS.DROPOUT).toContain('u_dropoutCount');
+    expect(SHADER_UNIFORMS.DROPOUT).toContain('u_dropoutSignalLossFactor');
     expect(SHADER_UNIFORMS.DROPOUT).toContain('u_resolution');
     expect(SHADER_UNIFORMS.DROPOUT).toContain('u_randomSeed');
   });
@@ -114,6 +117,8 @@ describe('Shader Uniforms', () => {
     expect(LUMA_CHROMA_SHADER).toContain('uniform float u_lumaGainReduction');
     expect(LUMA_CHROMA_SHADER).toContain('uniform float u_chromaBandwidthMHz');
     expect(LUMA_CHROMA_SHADER).toContain('uniform float u_chromaBleedStrength');
+    expect(LUMA_CHROMA_SHADER).toContain('uniform float u_chromaMaxBlurRadius');
+    expect(LUMA_CHROMA_SHADER).toContain('uniform float u_chromaMinBlurRadius');
 
     expect(TRACKING_ERROR_SHADER).toContain('uniform sampler2D u_inputTexture');
     expect(TRACKING_ERROR_SHADER).toContain('uniform float u_trackingErrorStrength');
@@ -127,6 +132,7 @@ describe('Shader Uniforms', () => {
     expect(DROPOUT_SHADER).toContain('uniform float u_dropoutFrequency');
     expect(DROPOUT_SHADER).toContain('uniform float u_dropoutSizePx');
     expect(DROPOUT_SHADER).toContain('uniform int u_dropoutCount');
+    expect(DROPOUT_SHADER).toContain('uniform float u_dropoutSignalLossFactor');
 
     expect(JITTER_SHADER).toContain('uniform sampler2D u_inputTexture');
     expect(JITTER_SHADER).toContain('uniform float u_wowFrequencyHz');

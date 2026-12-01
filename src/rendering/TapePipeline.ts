@@ -9,6 +9,11 @@ import {
   SHADER_UNIFORMS,
 } from './shaders';
 import type { TapeParameters } from '../core/parameters';
+import {
+  CHROMA_MAX_BLUR_RADIUS,
+  CHROMA_MIN_BLUR_RADIUS,
+  DROPOUT_SIGNAL_LOSS_FACTOR,
+} from '../core/parameters';
 
 export type { PipelineError, PipelineResult };
 
@@ -222,6 +227,8 @@ export class TapePipeline {
         u_lumaGainReduction: params.lumaGainReduction,
         u_chromaBandwidthMHz: params.chromaBandwidthMHz,
         u_chromaBleedStrength: params.chromaBleedStrength,
+        u_chromaMaxBlurRadius: CHROMA_MAX_BLUR_RADIUS,
+        u_chromaMinBlurRadius: CHROMA_MIN_BLUR_RADIUS,
       });
     }
 
@@ -247,6 +254,7 @@ export class TapePipeline {
         u_dropoutFrequency: params.dropoutFrequency,
         u_dropoutSizePx: params.dropoutSizePx,
         u_dropoutCount: params.dropoutCount,
+        u_dropoutSignalLossFactor: DROPOUT_SIGNAL_LOSS_FACTOR,
       });
     }
 

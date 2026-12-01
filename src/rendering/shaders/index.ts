@@ -18,6 +18,8 @@ export const SHADER_UNIFORMS = {
     'u_lumaGainReduction',
     'u_chromaBandwidthMHz',
     'u_chromaBleedStrength',
+    'u_chromaMaxBlurRadius',
+    'u_chromaMinBlurRadius',
     'u_resolution',
   ],
   TRACKING_ERROR: [
@@ -38,6 +40,7 @@ export const SHADER_UNIFORMS = {
     'u_dropoutFrequency',
     'u_dropoutSizePx',
     'u_dropoutCount',
+    'u_dropoutSignalLossFactor',
     'u_resolution',
     'u_randomSeed',
   ],

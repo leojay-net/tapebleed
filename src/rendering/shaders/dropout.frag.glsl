@@ -5,13 +5,16 @@ uniform sampler2D u_inputTexture;
 uniform float u_dropoutFrequency;
 uniform float u_dropoutSizePx;
 uniform int u_dropoutCount;
+uniform float u_dropoutSignalLossFactor;
 uniform vec2 u_resolution;
 uniform float u_randomSeed;
 
 in vec2 v_texCoord;
 out vec4 fragColor;
 
-// Pseudo-random generator seeded by position and seed
+// Pseudo-random generator seeded by position and seed.
+// Uses the classic sin/fract hash — the specific constants (12.9898, 78.233, 43758.5453)
+// are a well-known GPU hashing choice chosen for their distribution properties, not tuneable.
 float random(vec2 st, float seed) {
   return fract(sin(dot(st + seed, vec2(12.9898, 78.233))) * 43758.5453);
 }
@@ -36,8 +39,8 @@ void main() {
     // Check if pixel is inside dropout rectangle
     vec2 delta = abs(uv - dropoutCenter);
     if (delta.x < dropoutSize.x * 0.5 && delta.y < dropoutSize.y * 0.5) {
-      // Replace with darkened color (simulates signal loss)
-      color.rgb *= 0.3;
+      // Attenuate signal to simulate RF carrier loss from oxide shedding
+      color.rgb *= u_dropoutSignalLossFactor;
     }
   }
   

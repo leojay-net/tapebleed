@@ -1,0 +1,410 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Survey project structure and read tasks
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read tasks file
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List source files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now let me read all the existing source files:
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Now let me look at the existing tests and package.json:
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List test files and api directory
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run current test suite to see baseline
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now I have a full picture. Let me also check the vitest config and ShaderPass:
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read Vite/Vitest config
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Good. All 41 tests pass. Now I have everything I need. Let me plan the work:
+
+**Standards fix**: Two literal tuning values to move to named constants:
+1. `dropout.frag.glsl`: `0.3` (signal loss darkening factor) → new constant `DROPOUT_SIGNAL_LOSS_FACTOR`
+2. `luma-chroma.frag.glsl`: `maxBlurRadius = 8.0`, `minBlurRadius = 1.0` → new uniforms `u_chromaMaxBlurRadius`, `u_chromaMinBlurRadius`
+
+Then tasks 8-11.
+
+Let me start with the standards fix first:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now update the luma-chroma shader to accept uniforms instead of hard-coded values, and update the dropout shader similarly:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Now update the shader uniforms list in `index.ts` and `TapePipeline.ts` to pass the new uniforms:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now update TapePipeline to import the new constants and pass them as uniforms:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now update the shaders test to check for the new uniforms:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Also update the uniform source-text assertions:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now run tests to verify the standards fix:
+[tool] Run tests after standards fix
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Run type check after standards fix
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+All 41 tests pass, types clean. Now I'll implement **Task 8: Web Audio chain**.
+
+First, check the installed package versions and what's available:
+[tool] Check vite config for test environment
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+Now I'll implement the AudioChain. The Web Audio API isn't available in jsdom, so the test strategy needs a mock. Let me check what test environment setup exists:
+[tool] Check test environment config
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Good. Now I'll create `src/audio/AudioChain.ts`:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Now write the tests for Task 8. The Web Audio API isn't in jsdom, so the tests need mocks. I'll write them using `vi.stubGlobal` / manual mocks:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run tests after AudioChain implementation
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The issue is that `vi.fn(() => mocks.ctx)` is an arrow function, not a constructor. I need to use a proper constructor function or use `vi.fn()` with `.mockImplementation` via a function that returns the right object (or use `new.target` trick). The correct approach is to use a regular function:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+I need to fix the same pattern in the other two `describe` blocks. Let me read the whole file structure and fix all three:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run tests after AudioContext mock fix
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Four failures remain. Let me read the full output to understand all of them:
+[tool] Get failure details
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The issues:
+
+1. `connects noise → gain → output`: `noiseSource.connect` is called with `noiseGain`, not `mocks.outputDestination`. The `noiseGain.connect` is supposed to connect to output, but my mock factory returns `nodesByCreationOrder[createCallCount++]` — the first `createGain()` call returns the main `gainNode` (unused in test), second returns `lfoGain`, third returns `noiseGain`. But the actual code creates LFO gain first then noise gain. Let me trace through: in `AudioChain.create`, the order is: `createBiquadFilter`, `createDelay`, `createOscillator`, then `createGain` (for lfoGain), `createWaveShaper`, `createBuffer`, `createBufferSource`, `createGain` (for noiseGain). So the first `createGain` → lfoGain, second `createGain` → noiseGain. My mock has index 0 → gainNode (extra), index 1 → lfoGain, index 2 → noiseGain. So `mocks.lfoGain` is actually returned as call #1 (index 1), and `mocks.noiseGain` is call #2 (index 2). But `mocks.noiseSource.connect` is called with the actual noiseGain from the code, not `mocks.noiseGain`. They should be the same since `createGain` on call #1 returns `nodesByCreationOrder[1]` = `lfoGain`, and call #2 returns `nodesByCreationOrder[2]` = `noiseGain`.
+
+Wait — there's an extra `gainNode` at index 0 which is never used. The first `createGain()` call in the code is for lfoGain (index 0 → gainNode), the second for noiseGain (index 1 → lfoGain object). That's wrong. I have one extra unused entry at index 0.
+
+2. The `noiseGain.connect(outputDestination)` test fails because the actual `mocks.noiseGain` (returned as 2nd createGain call, index 1 = `lfoGain`) is what gets connected, but the test checks `mocks.noiseGain`. 
+
+3. LFO gain deviation: for `wowFlutterDepth=0.05`, `0.05 * 0.02 / 2 = 0.0005`. The test expects this but gets a different call value — maybe the actual call is with a different object.
+
+4. Noise gain: 0 calls — again a node identity mismatch.
+
+5. Saturation midpoint: `256` curve, `mid = Math.floor(255/2) = 127`. With even-length curve (256 elements), `half = 255/2 = 127.5`. At `i=127`: `x = (127-127.5)/127.5 = -0.00392...` not zero. The curve's exact midpoint is between indices 127 and 128.
+
+Let me fix the mock to remove the spurious first entry, and fix the saturation midpoint check:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now fix the saturation midpoint test. With 256 entries, `half = 127.5`. The true midpoint of the linear ramp is between indices 127 and 128. At `amount=0`, the curve is `x = (i - 127.5) / 127.5`. The midpoint value at i=128 is `(128 - 127.5)/127.5 ≈ 0.00392`. Better to check that the curve is symmetric (curve[i] ≈ -curve[255-i]):
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run tests after mock and saturation fixes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 57 tests pass. Now write the property test for Task 8.4:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run tests after property test addition
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 62 tests pass. Run typecheck:
+[tool] Type check after task 8
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Type check after task 8
+Several type issues to fix. Let me address them:
+
+**In AudioChain.ts:**
+1. `octaveValues[oct]` possibly undefined in pink noise loop — add non-null assertion since length is `PINK_NOISE_OCTAVES`
+2. `delayNode` and `noiseSource` unused in `buildPinkNoiseBuffer` — those are local vars; actually these are const destructuring in `create` that never read because the destructuring was wrong. Looking at the code — `delayNode` on line 64 is declared as a local const inside `create` but then the rest of the method uses it. Let me re-read the actual line numbers.
+
+Actually the errors are at lines 49 and 64 — let me check what's at those lines:
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The errors at 49 and 64 are in `buildPinkNoiseBuffer`: line 49 is `octaveValues[oct]` (possibly undefined), and line 64 is `const delayNode` which is probably something I need to look at. Let me check lines 60-70:
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The TS compiler is counting differently. Let me fix all the actual issues. For `octaveValues[oct]` — use a typed approach. For the `Float32Array` type error at line 168, that's the saturation curve assignment. For `delayNode` and `noiseSource` unused — that's odd; they are class fields. Let me re-check the actual error message: `src/audio/AudioChain.ts(64,11): error TS6133: 'delayNode' is declared but its value is never read.` — the class field `delayNode` is never read. It's stored but only used in `updateParameters` indirectly via the LFO. Actually `delayNode` is not used in `updateParameters`... I store it as a field but never reference it again. Same for `noiseSource`. Let me remove the unused fields and use `_` prefix, or actually read them. Since we don't need to manipulate delayNode directly (the LFO connects to its `delayTime`), I can just not keep it as a class field — but we need it to stay alive so the GC doesn't collect it. The right approach is to suppress unused with an `_` prefix convention, or use a `readonly` array of "alive" nodes. The clean approach given the standard that says "no dead code" — just remove the class field declaration and local reference if it's truly unused after construction.
+
+Actually `delayNode` and `noiseSource` need to stay in memory (kept alive by the AudioContext graph anyway, so we don't strictly need the field). Let me just remove the unused class fields:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now fix the `octaveValues[oct]` possibly-undefined error (line ~49):
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now fix the `Float32Array` type error at line 168 (saturation curve assignment). The issue is that `new Float32Array(length)` returns `Float32Array<ArrayBuffer>` but `WaveShaperNode.curve` expects `Float32Array<ArrayBuffer> | null`. The issue is the return type of `buildSaturationCurve`. Let me add an explicit type annotation:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now fix the property test type errors — the `calls[0][0]` is `unknown`, and accessing it throws. I need to guard with a length check and cast:
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The issue is that `calls[0]` is `unknown[]` (since `vi.fn().mock.calls` is typed as `unknown[][]`), so `calls[0][0]` is `unknown`. I need to narrow or cast. Also `calls[0]` could be undefined if length is 0 (but I do check length). Let me add explicit length guards with early returns and proper casts:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now fix the unit test at line 275 (`calls[0][0]` possibly undefined):
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Check remaining type errors
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+One more in the unit test at line 278:
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Line 278 is `expect(curve[0]).toBeCloseTo(-curve[curve.length - 1], 5)` — `curve[curve.length - 1]` could be undefined. Let me fix:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Typecheck and test after all fixes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Types clean, 62 tests pass. Task 8 and 9 (checkpoint) done. Now **Task 10: Mood route**.
+
+Check if there's a `@vercel/node` package available:
+[tool] Check @vercel/node version
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Install @vercel/node at exact version
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Verify @vercel/node in package.json
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now create the mood route. First, create the `api/` directory and the handler:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Now write the tests for the mood route. The tests import the extracted functions (not the default export, since that uses VercelRequest/Response):
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run tests after mood route implementation
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+83 tests pass. Now write the property test for Task 10.5:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run full test suite after mood property tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The `fc.float` with `min: 1.001, max: 1000` is failing — probably because `max: 1000` exceeds the `float` range constraints or there's a validation issue with fc. Let me check:
+[tool] Get detailed error message
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`fc.float` requires 32-bit float bounds. `1.001` and `1000` need to be wrapped in `Math.fround`:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run tests after float range fix
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+87 tests pass. Now run the final typecheck:
+[tool] Final typecheck after all tasks
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Clean. Now mark the tasks done in the tasks file:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Failed: Replace in File
+[tool] Find task 10 exact text
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Final verification run:
+[tool] Final typecheck and test count
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Everything is clean. Here's a summary of what was done:
+
+---
+
+## Standards fix
+
+Two literal tuning values were moved out of the shaders and into named constants in `src/core/parameters.ts`:
+
+- **`dropout.frag.glsl`**: The `0.3` signal-loss factor became `DROPOUT_SIGNAL_LOSS_FACTOR = 0.3` with a comment explaining the physical basis (oxide-shedding attenuates the RF carrier to ~30% of nominal). It's now passed as `u_dropoutSignalLossFactor`.
+- **`luma-chroma.frag.glsl`**: The `8.0` and `1.0` blur-radius bounds became `CHROMA_MAX_BLUR_RADIUS` and `CHROMA_MIN_BLUR_RADIUS`. They're passed as `u_chromaMaxBlurRadius` / `u_chromaMinBlurRadius`.
+
+The hash constants in `dropout.frag.glsl`'s `random()` function were left in place with a comment explaining they're a standard GPU hashing choice, not tuneable parameters.
+
+---
+
+## Task 8 — Web Audio chain (`src/audio/AudioChain.ts`)
+
+- `AudioChain.create(video)` builds the full node graph: `MediaElementSource → lowpass → delay → saturation → MediaStreamDestination`, with a pink-noise source (Voss–McCartney approximation) feeding the destination through a gain node.
+- `updateParameters(params)` applies `lowPassCutoffHz`, `wowFrequencyHz`, `wowFlutterDepth`, `tapeHissGainDb` (dB→linear), and `saturationAmount` (tanh curve) via `setValueAtTime` to avoid audio glitches.
+- `getOutputStream()` returns the `MediaStream` from the destination node.
+- 14 unit tests in `tests/unit/audio.test.ts` cover node graph construction, all parameter mappings, and stream output.
+- 5 property tests (Property 7) in `tests/property/audio.property.test.ts` run 100 iterations each against generated `TapeParameters`.
+
+## Task 9 — Checkpoint ✓
+
+## Task 10 — Mood route (`api/mood.ts`)
+
+- Extracted four pure functions (`validateMoodRequest`, `validateEnvConfig`, `callChatCompletion`, `parseAndValidateContent`) plus the default Vercel handler.
+- Returns HTTP 400 for missing/wrong-type mood, 503 for missing env config, 502 for network failures, 422 for malformed/invalid responses, 200 with validated `TapeParameters` on success.
+- `@vercel/node@34.0.0` added as a dev dependency.
+- 20 unit tests in `tests/unit/mood.test.ts` cover all four extracted functions.
+- 4 property tests (Property 8) in `tests/property/mood.property.test.ts` run 100 iterations each.
+
+## Task 11 — Checkpoint ✓
+
+**Final state: 87 tests pass, 0 TypeScript errors.**
