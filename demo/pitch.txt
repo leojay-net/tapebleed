@@ -1,0 +1,19 @@
+The home videos of the nineties are fading. The tapes are wearing out, and with them goes a whole look: warm smeared colour, a wobbling picture, the hum of a camcorder.
+
+Filmmakers, musicians and horror creators all want that look. Today they buy plugin packs, or spend hours tweaking an editor, and it rarely feels like a real tape.
+
+Tapebleed brings the VHS tape back to life. Drop in any clip, pick a look, and it becomes a worn cassette in real time, right in your browser. Nothing is ever uploaded.
+
+It recreates the real failures of a tape: colour bleed, tracking errors, noise along the bottom edge, signal dropouts, a camcorder date stamp, and warbling sound. Let me show you.
+
+This is the live app. I drop in a clip: a calm sunset, perfectly clean.
+
+Mint Condition barely touches it. Well Loved adds the soft colour and wobble of a favourite tape.
+
+Cursed Tape is a ruined cassette. Dropouts tear through the picture, the tracking slips, and a band of noise crawls along the bottom edge.
+
+Every setting is also a slider, so I can push the colour bleed and tracking error by hand.
+
+When it looks right, Export records the processed picture and sound straight to a video file.
+
+And here is the finished tape, ready to share. Tapebleed is open source, and live now. Bring your old tapes back.

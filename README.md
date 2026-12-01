@@ -75,3 +75,7 @@ src/components/          interface
 - Mood-to-settings needs a configured model endpoint; the public demo runs without one, so use the presets and sliders there.
 - Export plays the clip through in real time, so a 60-second clip takes 60 seconds to export.
 - The app needs WebGL2 and `MediaRecorder`. If WebGL2 is missing it shows a "Pipeline initialization failed" error state; if `MediaRecorder` is missing, export shows "Export not supported".
+
+## Demo video
+
+`demo/` holds the scripts that produced the demo: `pitch.txt` (narration), `single-take.py` and `align-take.py` (voice-over and timing), `record.mjs` (records the live app with Playwright), `prepare-export.mjs` (exports the finished tape from the live app). The source clip `source-sunset.mp4` is synthesised with ffmpeg and contains no third-party footage.
