@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { TapeParameters, PRESET_MINT_CONDITION } from '../core/parameters';
+import { validateParameters } from '../core/validation';
 import { TapePipeline } from '../rendering/TapePipeline';
 import { AudioChain } from '../audio/AudioChain';
 import { ExportSystem, ExportProgress } from '../export/ExportSystem';
@@ -10,6 +11,7 @@ import { PresetSelector } from './ParameterControls';
 import { MoodInput, MoodState } from './MoodInput';
 import { ManualControls } from './ManualControls';
 import { ExportButton } from './ExportButton';
+import logoUrl from '../assets/logo.svg';
 import './TapebleedUI.css';
 
 type UIState =
@@ -68,7 +70,7 @@ export function TapebleedUI() {
 
       await new Promise<void>((resolve, reject) => {
         videoElement.onloadedmetadata = () => resolve();
-        videoElement.onerror = () => reject(new Error('Failed to load video'));
+        videoElement.onerror = () => reject(new Error('The file could not be read as a video.'));
       });
 
       if (!canvasRef.current) {
@@ -93,8 +95,7 @@ export function TapebleedUI() {
       audioChainRef.current = AudioChain.create(videoElement);
       audioChainRef.current.updateParameters(parameters);
 
-      // Start playing
-      videoElement.play();
+      await videoElement.play();
       setUIState({ type: 'playing', videoElement });
     } catch (error) {
       setUIState({
@@ -143,17 +144,18 @@ export function TapebleedUI() {
         
         if (response.status === 503) {
           setMoodAvailable(false);
-          setMoodState({
-            type: 'error',
-            message: 'Mood feature unavailable (API not configured)',
-          });
+          setMoodState({ type: 'idle' });
           return;
         }
 
         throw new Error(errorData.error || `HTTP ${response.status}`);
       }
 
-      const newParameters = await response.json();
+      const validation = validateParameters(await response.json());
+      if (!validation.success) {
+        throw new Error('The mood service returned settings outside the allowed ranges');
+      }
+      const newParameters = validation.data;
       setParameters(newParameters);
       
       if (pipelineRef.current) {
@@ -252,17 +254,27 @@ export function TapebleedUI() {
     setMoodState({ type: 'idle' });
   }, []);
 
+  const isPreviewActive = uiState.type === 'playing' || uiState.type === 'exporting' || uiState.type === 'loaded';
+
   return (
     <div className="app-container">
       <header className="app-header">
-        <h1 className="app-title">TAPEBLEED</h1>
-        <p className="app-subtitle">VHS Tape Resurrection</p>
+        <img className="app-logo" src={logoUrl} alt="" width={40} height={40} />
+        <div className="app-brand">
+          <h1 className="app-title">TAPEBLEED</h1>
+          <p className="app-subtitle">VHS Tape Resurrection</p>
+        </div>
       </header>
 
-      <div className="app-layout">
+      <main className={isPreviewActive ? 'app-layout' : 'app-layout app-layout-centered'}>
         <div className="video-preview-area">
           {uiState.type === 'empty' && (
-            <VideoUpload onVideoSelect={handleVideoUpload} />
+            <div className="empty-state">
+              <p className="empty-state-lead">
+                Drop in a clip, describe a mood, and watch it turn into a worn-out VHS tape. Everything runs in your browser; your video never leaves your device.
+              </p>
+              <VideoUpload onVideoSelect={handleVideoUpload} />
+            </div>
           )}
           {uiState.type === 'error' && (
             <ErrorDisplay
@@ -271,9 +283,7 @@ export function TapebleedUI() {
               onRetry={handleRetry}
             />
           )}
-          {(uiState.type === 'playing' || uiState.type === 'exporting' || uiState.type === 'loaded') && (
-            <VideoPreview canvasRef={canvasRef} />
-          )}
+          <VideoPreview canvasRef={canvasRef} isActive={isPreviewActive} />
         </div>
 
         {(uiState.type === 'playing' || uiState.type === 'exporting') && (
@@ -306,7 +316,7 @@ export function TapebleedUI() {
             </div>
           </>
         )}
-      </div>
+      </main>
     </div>
   );
 }

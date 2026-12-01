@@ -21,8 +21,23 @@ export function VideoUpload({ onVideoSelect, disabled = false }: VideoUploadProp
     }
   };
 
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (disabled) {
+      return;
+    }
+    const file = event.dataTransfer.files[0];
+    if (file) {
+      onVideoSelect(file);
+    }
+  };
+
   return (
-    <div className="video-upload">
+    <div className="video-upload" onDragOver={handleDragOver} onDrop={handleDrop}>
       <input
         ref={inputRef}
         type="file"
@@ -31,12 +46,13 @@ export function VideoUpload({ onVideoSelect, disabled = false }: VideoUploadProp
         disabled={disabled}
         className="visually-hidden"
         id="video-upload-input"
+        aria-label="Choose a video file"
+        tabIndex={-1}
       />
       <button
         onClick={handleClick}
         disabled={disabled}
         className="video-upload-button"
-        aria-label="Upload video file"
       >
         <UploadIcon className="video-upload-icon" aria-hidden="true" />
         <span className="video-upload-text">Drop a video clip</span>

@@ -7,12 +7,15 @@ export type PipelineResult<T> =
   | { success: true; value: T }
   | { success: false; error: PipelineError };
 
+export type UniformValue = number | boolean | readonly [number, number];
+
 export class ShaderPass {
   private gl: WebGL2RenderingContext;
   private fragmentShaderSource: string;
   private uniformNames: string[];
   private program: WebGLProgram | null = null;
   private uniformLocations: Map<string, WebGLUniformLocation> = new Map();
+  private uniformTypes: Map<string, number> = new Map();
   private vertexBuffer: WebGLBuffer | null = null;
   private passName: string;
 
@@ -142,7 +145,14 @@ export class ShaderPass {
 
     this.program = program;
 
-    // Get uniform locations
+    const activeUniformCount: number = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+    for (let uniformIndex = 0; uniformIndex < activeUniformCount; uniformIndex += 1) {
+      const uniformInfo = gl.getActiveUniform(program, uniformIndex);
+      if (uniformInfo) {
+        this.uniformTypes.set(uniformInfo.name, uniformInfo.type);
+      }
+    }
+
     for (const uniformName of this.uniformNames) {
       const location = gl.getUniformLocation(program, uniformName);
       if (location !== null) {
@@ -175,7 +185,7 @@ export class ShaderPass {
     return { success: true, value: undefined };
   }
 
-  setUniforms(uniforms: Record<string, number | boolean>): void {
+  setUniforms(uniforms: Record<string, UniformValue>): void {
     if (!this.program) {
       return;
     }
@@ -188,12 +198,31 @@ export class ShaderPass {
       if (!location) {
         continue;
       }
+      this.writeUniform(location, this.uniformTypes.get(name), name, value);
+    }
+  }
 
-      if (typeof value === 'boolean') {
-        gl.uniform1i(location, value ? 1 : 0);
-      } else {
-        gl.uniform1f(location, value);
+  private writeUniform(
+    location: WebGLUniformLocation,
+    glType: number | undefined,
+    name: string,
+    value: UniformValue
+  ): void {
+    const gl = this.gl;
+    if (typeof value === 'object') {
+      if (glType !== gl.FLOAT_VEC2) {
+        throw new Error(`Uniform ${name} in pass ${this.passName} is not a vec2`);
       }
+      gl.uniform2f(location, value[0], value[1]);
+      return;
+    }
+
+    const numericValue = typeof value === 'boolean' ? (value ? 1 : 0) : value;
+    const isIntegerLike = glType === gl.INT || glType === gl.BOOL || glType === gl.SAMPLER_2D;
+    if (isIntegerLike) {
+      gl.uniform1i(location, numericValue);
+    } else {
+      gl.uniform1f(location, numericValue);
     }
   }
 
@@ -244,5 +273,6 @@ export class ShaderPass {
       this.vertexBuffer = null;
     }
     this.uniformLocations.clear();
+    this.uniformTypes.clear();
   }
 }

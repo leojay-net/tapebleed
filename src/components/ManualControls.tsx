@@ -1,5 +1,6 @@
 import {
   TapeParameters,
+  DATE_STAMP_TEXT_MAX_LENGTH,
   LUMA_GAIN_MIN,
   LUMA_GAIN_MAX,
   CHROMA_BANDWIDTH_MIN,
@@ -93,10 +94,10 @@ export function ManualControls({ parameters, onChange, disabled = false }: Manua
 
   return (
     <div className="manual-controls">
-      <h3 className="manual-controls-title">Manual Adjustments</h3>
+      <h2 className="manual-controls-title">Manual Adjustments</h2>
 
       <section className="control-section">
-        <h4 className="control-section-title">Luma & Chroma</h4>
+        <h3 className="control-section-title">Luma & Chroma</h3>
         <Slider
           label="Luma Gain Reduction"
           value={parameters.lumaGainReduction}
@@ -128,7 +129,7 @@ export function ManualControls({ parameters, onChange, disabled = false }: Manua
       </section>
 
       <section className="control-section">
-        <h4 className="control-section-title">Tracking Error</h4>
+        <h3 className="control-section-title">Tracking Error</h3>
         <Slider
           label="Tracking Error Strength"
           value={parameters.trackingErrorStrength}
@@ -151,7 +152,7 @@ export function ManualControls({ parameters, onChange, disabled = false }: Manua
       </section>
 
       <section className="control-section">
-        <h4 className="control-section-title">Head Switching</h4>
+        <h3 className="control-section-title">Head Switching</h3>
         <Slider
           label="Noise Height"
           value={parameters.headSwitchingNoiseHeight}
@@ -174,7 +175,7 @@ export function ManualControls({ parameters, onChange, disabled = false }: Manua
       </section>
 
       <section className="control-section">
-        <h4 className="control-section-title">Dropout</h4>
+        <h3 className="control-section-title">Dropout</h3>
         <Slider
           label="Dropout Frequency"
           value={parameters.dropoutFrequency}
@@ -206,7 +207,7 @@ export function ManualControls({ parameters, onChange, disabled = false }: Manua
       </section>
 
       <section className="control-section">
-        <h4 className="control-section-title">Jitter (Wow)</h4>
+        <h3 className="control-section-title">Jitter (Wow)</h3>
         <Slider
           label="Wow Frequency"
           value={parameters.wowFrequencyHz}
@@ -230,7 +231,7 @@ export function ManualControls({ parameters, onChange, disabled = false }: Manua
       </section>
 
       <section className="control-section">
-        <h4 className="control-section-title">Date Stamp</h4>
+        <h3 className="control-section-title">Date Stamp</h3>
         <div className="checkbox-control">
           <label className="checkbox-label">
             <input
@@ -244,13 +245,14 @@ export function ManualControls({ parameters, onChange, disabled = false }: Manua
           </label>
         </div>
         <div className="text-control">
-          <label className="text-label">Date Stamp Text</label>
+          <label className="text-label" htmlFor="date-stamp-text">Date Stamp Text</label>
           <input
+            id="date-stamp-text"
             type="text"
             value={parameters.dateStampText}
-            onChange={(e) => updateParameter('dateStampText', e.target.value.slice(0, 20))}
+            onChange={(event) => updateParameter('dateStampText', event.target.value.slice(0, DATE_STAMP_TEXT_MAX_LENGTH))}
             disabled={disabled}
-            maxLength={20}
+            maxLength={DATE_STAMP_TEXT_MAX_LENGTH}
             className="text-input"
           />
         </div>
@@ -284,7 +286,7 @@ export function ManualControls({ parameters, onChange, disabled = false }: Manua
       </section>
 
       <section className="control-section">
-        <h4 className="control-section-title">Audio</h4>
+        <h3 className="control-section-title">Audio</h3>
         <Slider
           label="Tape Hiss Gain"
           value={parameters.tapeHissGainDb}

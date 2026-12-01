@@ -10,10 +10,10 @@ interface PresetSelectorProps {
 export function PresetSelector({ onPresetSelect, disabled = false }: PresetSelectorProps) {
   return (
     <div className="preset-selector">
-      <h3 className="preset-selector-label">
+      <h2 className="preset-selector-label">
         <AdjustIcon className="preset-selector-icon" aria-hidden="true" />
         Presets
-      </h3>
+      </h2>
       <div className="preset-buttons">
         <button
           onClick={() => onPresetSelect(PRESET_MINT_CONDITION)}

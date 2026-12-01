@@ -35,10 +35,10 @@ export function MoodInput({
 
   return (
     <div className="mood-input">
-      <h3 className="mood-input-label">Describe a mood</h3>
+      <h2 className="mood-input-label">Describe a mood</h2>
       {!available && (
-        <p className="mood-input-unavailable">
-          Mood feature unavailable (no API key configured)
+        <p className="mood-input-unavailable" role="status">
+          Mood feature unavailable: the mood service is not configured. Presets and manual controls still work.
         </p>
       )}
       <form onSubmit={handleSubmit} className="mood-input-form">
@@ -55,7 +55,7 @@ export function MoodInput({
           type="submit"
           disabled={isDisabled || !mood.trim()}
           className="mood-input-submit"
-          aria-label={isLoading ? 'Processing mood...' : 'Submit mood'}
+          aria-label={isLoading ? 'Processing mood...' : 'Apply mood'}
         >
           {isLoading ? (
             <>

@@ -13,9 +13,15 @@ import {
   CHROMA_MAX_BLUR_RADIUS,
   CHROMA_MIN_BLUR_RADIUS,
   DROPOUT_SIGNAL_LOSS_FACTOR,
+  DATE_STAMP_WIDTH_FRACTION,
+  DATE_STAMP_HEIGHT_FRACTION,
+  RANDOM_SEED_RANGE,
 } from '../core/parameters';
 
 export type { PipelineError, PipelineResult };
+
+const DATE_STAMP_PASS_INDEX = 5;
+const FONT_TEXTURE_UNIT = 1;
 
 export class TapePipeline {
   private gl: WebGL2RenderingContext;
@@ -48,7 +54,6 @@ export class TapePipeline {
     canvas: HTMLCanvasElement,
     videoElement: HTMLVideoElement
   ): PipelineResult<TapePipeline> {
-    // Check WebGL2 availability
     const gl = canvas.getContext('webgl2');
     if (!gl) {
       return {
@@ -57,7 +62,8 @@ export class TapePipeline {
       };
     }
 
-    // Set canvas size to match video dimensions
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
     canvas.width = videoElement.videoWidth;
     canvas.height = videoElement.videoHeight;
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -348,37 +354,24 @@ export class TapePipeline {
 
       // Set common uniforms
       pass.setUniforms({
-        u_resolution: this.canvas.width,
+        u_resolution: [this.canvas.width, this.canvas.height],
         u_time: timeMs,
-        u_randomSeed: Math.random() * 1000,
+        u_randomSeed: Math.random() * RANDOM_SEED_RANGE,
       });
 
       // Set pass-specific uniforms for Date_Stamp
-      if (i === 5 && this.fontTexture && this.currentParameters) {
-        // Bind font texture to texture unit 1
+      if (i === DATE_STAMP_PASS_INDEX && this.fontTexture && this.currentParameters) {
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, this.fontTexture);
-        
-        const program = (pass as any).program;
-        if (program) {
-          gl.useProgram(program);
-          const fontTexLocation = gl.getUniformLocation(program, 'u_fontTexture');
-          if (fontTexLocation) {
-            gl.uniform1i(fontTexLocation, 1);
-          }
-          const posLocation = gl.getUniformLocation(program, 'u_dateStampPosition');
-          if (posLocation) {
-            gl.uniform2f(
-              posLocation,
-              this.currentParameters.dateStampPositionX,
-              this.currentParameters.dateStampPositionY
-            );
-          }
-          const sizeLocation = gl.getUniformLocation(program, 'u_dateStampSize');
-          if (sizeLocation) {
-            gl.uniform2f(sizeLocation, 0.4, 0.05);
-          }
-        }
+        pass.setUniforms({
+          u_fontTexture: FONT_TEXTURE_UNIT,
+          u_dateStampPosition: [
+            this.currentParameters.dateStampPositionX,
+            this.currentParameters.dateStampPositionY,
+          ],
+          u_dateStampSize: [DATE_STAMP_WIDTH_FRACTION, DATE_STAMP_HEIGHT_FRACTION],
+        });
+        gl.activeTexture(gl.TEXTURE0);
       }
 
       // Render to output framebuffer (or canvas for last pass)

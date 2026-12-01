@@ -89,6 +89,10 @@ export const CHROMA_MIN_BLUR_RADIUS = 1.0;
 // so the reconstructed luma/chroma signal is darkened by this factor.
 export const DROPOUT_SIGNAL_LOSS_FACTOR = 0.3;
 
+export const DATE_STAMP_WIDTH_FRACTION = 0.4;
+export const DATE_STAMP_HEIGHT_FRACTION = 0.05;
+export const RANDOM_SEED_RANGE = 1000;
+
 // Range constants for Audio parameters
 export const TAPE_HISS_GAIN_MIN = -60.0;
 export const TAPE_HISS_GAIN_MAX = 0.0;
