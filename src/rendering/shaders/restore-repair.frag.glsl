@@ -5,9 +5,8 @@ uniform sampler2D u_inputTexture;
 uniform vec2 u_texelSize;
 uniform float u_cropFraction;
 uniform float u_dropoutRepair;
-uniform vec3 u_channelGain;
-uniform float u_blackPoint;
-uniform float u_whitePoint;
+uniform vec3 u_channelBlackPoint;
+uniform vec3 u_channelWhitePoint;
 
 in vec2 v_texCoord;
 out vec4 fragColor;
@@ -16,6 +15,7 @@ const vec3 LUMA_WEIGHTS = vec3(0.299, 0.587, 0.114);
 const float DROPOUT_BRIGHTNESS_THRESHOLD = 0.22;
 const float NEIGHBOUR_AGREEMENT_RATIO = 0.5;
 const float STREAK_REFERENCE_LINE_OFFSET = 2.0;
+const float MINIMUM_LEVEL_SPAN = 0.2;
 
 // A dropout streak is at most two lines tall, so the lines two above and two below are clean references.
 vec3 repairDropout(vec2 uv, vec3 color) {
@@ -36,7 +36,6 @@ void main() {
   vec2 uv = vec2(v_texCoord.x, u_cropFraction + v_texCoord.y * (1.0 - u_cropFraction));
   vec3 color = texture(u_inputTexture, uv).rgb;
   color = repairDropout(uv, color);
-  color *= u_channelGain;
-  color = (color - vec3(u_blackPoint)) / max(u_whitePoint - u_blackPoint, 0.05);
+  color = (color - u_channelBlackPoint) / max(u_channelWhitePoint - u_channelBlackPoint, vec3(MINIMUM_LEVEL_SPAN));
   fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }

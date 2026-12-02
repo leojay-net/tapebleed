@@ -6,14 +6,14 @@ Tapebleed restores that footage in your browser. Drop in the file, and the clean
 
 It corrects the colour cast, smooths the noise, repairs dropout streaks, hides the static band, realigns the smeared colour, sharpens the picture, and enlarges it.
 
-Here is the live app, with a real camcorder tape from 1988. I drop the file in, and the restoration is already running.
+Here is the app running, with a real camcorder tape from 1988. I drop the file in, and the restoration starts at once. Original on the left, restored on the right.
 
-Drag the compare slider, and you can see the original on the left and the restored picture on the right.
+Slide the divider across, and watch the colour, the contrast and the detail come back.
 
-Every step has its own slider, so you can tune the colour, the noise, and the sharpness by hand.
+Every step has its own slider. Colour correction. Noise reduction. Sharpness. Switch them off, and switch them on.
 
 And for the opposite, there is Age mode. It turns clean footage into a worn tape, for filmmakers who want that look.
 
 Back in Restore mode, Export saves the cleaned video, with sound, as a file you can keep.
 
-Here is the restored tape, ready to keep. It cannot invent detail that was never recorded, but it gives old memories a clean second life. Tapebleed is open source and live now.
+Here it is, side by side. The original tape, and the restored one. Tapebleed cannot invent detail that was never recorded, but it gives old memories a clean second life. It is open source, and free to use today.

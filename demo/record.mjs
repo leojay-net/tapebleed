@@ -26,7 +26,11 @@ const segmentDurationMilliseconds = (segmentIndex) => timings[segmentIndex].seco
 writeFileSync(resolve(BUILD_DIRECTORY, 'pitch.html'), buildPitchPage(FONT_DIRECTORY_URL));
 writeFileSync(
   resolve(BUILD_DIRECTORY, 'finished.html'),
-  buildFinishedPage(FONT_DIRECTORY_URL, pathToFileURL(FINISHED_TAPE_PATH).href),
+  buildFinishedPage(
+    FONT_DIRECTORY_URL,
+    pathToFileURL(SOURCE_CLIP_PATH).href,
+    pathToFileURL(FINISHED_TAPE_PATH).href,
+  ),
 );
 
 async function installAppCaption(page) {
@@ -59,21 +63,32 @@ async function runLiveSegment(page, segmentIndex) {
   switch (segmentIndex) {
     case 4:
       await page.setInputFiles('input[type="file"]', SOURCE_CLIP_PATH);
+      await compareSlider.fill('0.5');
       break;
-    case 5:
+    case 5: {
       await compareSlider.scrollIntoViewIfNeeded();
-      for (const position of ['0.9', '0.7', '0.5', '0.3', '0.1']) {
+      const sweepPositions = ['0.9', '0.8', '0.7', '0.6', '0.5', '0.4', '0.3', '0.2', '0.1', '0.3', '0.5'];
+      for (const position of sweepPositions) {
         await compareSlider.fill(position);
-        await page.waitForTimeout(half / 4);
+        await page.waitForTimeout(segmentDurationMilliseconds(segmentIndex) / (sweepPositions.length + 1));
       }
       break;
+    }
     case 6: {
       await compareSlider.fill('0');
-      const sharpness = page.getByLabel('Sharpness');
-      await sharpness.scrollIntoViewIfNeeded();
-      for (const value of ['0', '0.3', '0.6', '1', '0.6']) {
-        await sharpness.fill(value);
-        await page.waitForTimeout(half / 3);
+      const adjustments = [
+        ['Colour correction', '0', '0.8'],
+        ['Noise reduction', '0', '0.6'],
+        ['Sharpness', '0', '0.6'],
+      ];
+      const stepPause = segmentDurationMilliseconds(segmentIndex) / (adjustments.length * 2 + 1);
+      for (const [label, offValue, onValue] of adjustments) {
+        const slider = page.getByLabel(label);
+        await slider.scrollIntoViewIfNeeded();
+        await slider.fill(offValue);
+        await page.waitForTimeout(stepPause);
+        await slider.fill(onValue);
+        await page.waitForTimeout(stepPause);
       }
       break;
     }
@@ -110,6 +125,7 @@ for (let segmentIndex = 0; segmentIndex < timings.length; segmentIndex += 1) {
   }
   if (segmentIndex === FINISHED_SEGMENT_INDEX) {
     await page.goto(pathToFileURL(resolve(BUILD_DIRECTORY, 'finished.html')).href);
+    await page.evaluate(() => window.startPair());
   }
   await setCaption(page, timings[segmentIndex].text);
   if (segmentIndex < PITCH_SEGMENT_COUNT) {

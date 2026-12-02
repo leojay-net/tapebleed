@@ -10,7 +10,7 @@
 .video-preview-container::before {
   content: '';
   display: block;
-  padding-top: 56.25%; /* 16:9 aspect ratio */
+  padding-top: calc(100% / var(--preview-aspect-ratio, 1.7778));
 }
 
 .video-preview-canvas {
@@ -20,4 +20,30 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.compare-label {
+  position: absolute;
+  top: var(--space-md);
+  padding: var(--space-xs) var(--space-md);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: var(--color-bg-dark);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+
+.compare-label-original {
+  left: var(--space-md);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-neutral-5);
+}
+
+.compare-label-restored {
+  right: var(--space-md);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
 }

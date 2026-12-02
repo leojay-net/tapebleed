@@ -1,81 +1,76 @@
+export type ChannelTriple = readonly [number, number, number];
+
 export interface ColorCorrection {
-  channelGain: readonly [number, number, number];
-  blackPoint: number;
-  whitePoint: number;
+  channelBlackPoint: ChannelTriple;
+  channelWhitePoint: ChannelTriple;
 }
 
 export const NEUTRAL_COLOR_CORRECTION: ColorCorrection = {
-  channelGain: [1, 1, 1],
-  blackPoint: 0,
-  whitePoint: 1,
+  channelBlackPoint: [0, 0, 0],
+  channelWhitePoint: [1, 1, 1],
 };
 
+const CHANNEL_COUNT = 3;
 const CHANNELS_PER_PIXEL = 4;
 const MAXIMUM_CHANNEL_VALUE = 255;
 const HISTOGRAM_BIN_COUNT = 256;
-const BLACK_PERCENTILE = 0.015;
-const WHITE_PERCENTILE = 0.99;
-const MINIMUM_CHANNEL_GAIN = 0.55;
-const MAXIMUM_CHANNEL_GAIN = 1.8;
-const MAXIMUM_BLACK_POINT = 0.15;
-const MINIMUM_WHITE_POINT = 0.7;
+const SHADOW_FRACTION = 0.05;
+const HIGHLIGHT_FRACTION = 0.04;
+const MAXIMUM_BLACK_POINT = 0.3;
+const MINIMUM_WHITE_POINT = 0.55;
+const MINIMUM_LEVEL_SPAN = 0.2;
 const LUMA_RED_WEIGHT = 0.299;
 const LUMA_GREEN_WEIGHT = 0.587;
 const LUMA_BLUE_WEIGHT = 0.114;
-const MINIMUM_CHANNEL_MEAN = 1;
 
+// The brightest pixels of a scene (white shirts, lights, signs) and its darkest should be neutral.
+// Whatever tint they carry is the tape's colour cast, so each channel is pulled until both ends are neutral.
 export function computeColorCorrection(pixelData: Uint8ClampedArray, usablePixelCount: number): ColorCorrection {
   const pixelCount = Math.min(usablePixelCount, Math.floor(pixelData.length / CHANNELS_PER_PIXEL));
   if (pixelCount === 0) {
     return NEUTRAL_COLOR_CORRECTION;
   }
 
-  let redSum = 0;
-  let greenSum = 0;
-  let blueSum = 0;
   const lumaHistogram = new Uint32Array(HISTOGRAM_BIN_COUNT);
+  for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
+    const lumaBin = lumaOf(pixelData, pixelIndex * CHANNELS_PER_PIXEL);
+    lumaHistogram[lumaBin] = (lumaHistogram[lumaBin] ?? 0) + 1;
+  }
+  const shadowLumaLimit = lumaPercentile(lumaHistogram, pixelCount * SHADOW_FRACTION);
+  const highlightLumaLimit = lumaPercentile(lumaHistogram, pixelCount * (1 - HIGHLIGHT_FRACTION));
 
+  const shadowSums = [0, 0, 0];
+  const highlightSums = [0, 0, 0];
+  let shadowCount = 0;
+  let highlightCount = 0;
   for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
     const offset = pixelIndex * CHANNELS_PER_PIXEL;
-    const red = pixelData[offset] ?? 0;
-    const green = pixelData[offset + 1] ?? 0;
-    const blue = pixelData[offset + 2] ?? 0;
-    redSum += red;
-    greenSum += green;
-    blueSum += blue;
-    const luma = LUMA_RED_WEIGHT * red + LUMA_GREEN_WEIGHT * green + LUMA_BLUE_WEIGHT * blue;
-    const histogramBin = Math.min(HISTOGRAM_BIN_COUNT - 1, Math.round(luma));
-    lumaHistogram[histogramBin] = (lumaHistogram[histogramBin] ?? 0) + 1;
+    const luma = lumaOf(pixelData, offset);
+    if (luma <= shadowLumaLimit) {
+      addChannels(shadowSums, pixelData, offset);
+      shadowCount += 1;
+    }
+    if (luma >= highlightLumaLimit) {
+      addChannels(highlightSums, pixelData, offset);
+      highlightCount += 1;
+    }
   }
 
-  const redMean = Math.max(MINIMUM_CHANNEL_MEAN, redSum / pixelCount);
-  const greenMean = Math.max(MINIMUM_CHANNEL_MEAN, greenSum / pixelCount);
-  const blueMean = Math.max(MINIMUM_CHANNEL_MEAN, blueSum / pixelCount);
-  const grayTarget = (redMean + greenMean + blueMean) / 3;
-
-  const blackPoint = Math.min(MAXIMUM_BLACK_POINT, percentileLuma(lumaHistogram, pixelCount, BLACK_PERCENTILE));
-  const whitePoint = Math.max(MINIMUM_WHITE_POINT, percentileLuma(lumaHistogram, pixelCount, WHITE_PERCENTILE));
+  const blackPoints = shadowSums.map((sum) => Math.min(MAXIMUM_BLACK_POINT, sum / Math.max(1, shadowCount) / MAXIMUM_CHANNEL_VALUE));
+  const whitePoints = highlightSums.map((sum, channelIndex) =>
+    Math.max(MINIMUM_WHITE_POINT, (blackPoints[channelIndex] ?? 0) + MINIMUM_LEVEL_SPAN, sum / Math.max(1, highlightCount) / MAXIMUM_CHANNEL_VALUE)
+  );
 
   return {
-    channelGain: [
-      clampGain(grayTarget / redMean),
-      clampGain(grayTarget / greenMean),
-      clampGain(grayTarget / blueMean),
-    ],
-    blackPoint,
-    whitePoint,
+    channelBlackPoint: [blackPoints[0] ?? 0, blackPoints[1] ?? 0, blackPoints[2] ?? 0],
+    channelWhitePoint: [whitePoints[0] ?? 1, whitePoints[1] ?? 1, whitePoints[2] ?? 1],
   };
 }
 
 export function blendCorrection(correction: ColorCorrection, strength: number): ColorCorrection {
   return {
-    channelGain: [
-      mix(1, correction.channelGain[0], strength),
-      mix(1, correction.channelGain[1], strength),
-      mix(1, correction.channelGain[2], strength),
-    ],
-    blackPoint: mix(0, correction.blackPoint, strength),
-    whitePoint: mix(1, correction.whitePoint, strength),
+    channelBlackPoint: mixTriple(NEUTRAL_COLOR_CORRECTION.channelBlackPoint, correction.channelBlackPoint, strength),
+    channelWhitePoint: mixTriple(NEUTRAL_COLOR_CORRECTION.channelWhitePoint, correction.channelWhitePoint, strength),
   };
 }
 
@@ -85,32 +80,40 @@ export function smoothCorrection(
   smoothingFactor: number
 ): ColorCorrection {
   return {
-    channelGain: [
-      mix(previous.channelGain[0], next.channelGain[0], smoothingFactor),
-      mix(previous.channelGain[1], next.channelGain[1], smoothingFactor),
-      mix(previous.channelGain[2], next.channelGain[2], smoothingFactor),
-    ],
-    blackPoint: mix(previous.blackPoint, next.blackPoint, smoothingFactor),
-    whitePoint: mix(previous.whitePoint, next.whitePoint, smoothingFactor),
+    channelBlackPoint: mixTriple(previous.channelBlackPoint, next.channelBlackPoint, smoothingFactor),
+    channelWhitePoint: mixTriple(previous.channelWhitePoint, next.channelWhitePoint, smoothingFactor),
   };
 }
 
-function percentileLuma(histogram: Uint32Array, pixelCount: number, percentile: number): number {
-  const targetCount = pixelCount * percentile;
+function lumaOf(pixelData: Uint8ClampedArray, offset: number): number {
+  const luma =
+    LUMA_RED_WEIGHT * (pixelData[offset] ?? 0) +
+    LUMA_GREEN_WEIGHT * (pixelData[offset + 1] ?? 0) +
+    LUMA_BLUE_WEIGHT * (pixelData[offset + 2] ?? 0);
+  return Math.min(HISTOGRAM_BIN_COUNT - 1, Math.round(luma));
+}
+
+function lumaPercentile(histogram: Uint32Array, targetCount: number): number {
   let runningCount = 0;
   for (let binIndex = 0; binIndex < histogram.length; binIndex += 1) {
     runningCount += histogram[binIndex] ?? 0;
     if (runningCount >= targetCount) {
-      return binIndex / MAXIMUM_CHANNEL_VALUE;
+      return binIndex;
     }
   }
-  return 1;
+  return HISTOGRAM_BIN_COUNT - 1;
 }
 
-function clampGain(gain: number): number {
-  return Math.min(MAXIMUM_CHANNEL_GAIN, Math.max(MINIMUM_CHANNEL_GAIN, gain));
+function addChannels(sums: number[], pixelData: Uint8ClampedArray, offset: number): void {
+  for (let channelIndex = 0; channelIndex < CHANNEL_COUNT; channelIndex += 1) {
+    sums[channelIndex] = (sums[channelIndex] ?? 0) + (pixelData[offset + channelIndex] ?? 0);
+  }
 }
 
-function mix(start: number, end: number, amount: number): number {
-  return start + (end - start) * amount;
+function mixTriple(start: ChannelTriple, end: ChannelTriple, amount: number): ChannelTriple {
+  return [
+    start[0] + (end[0] - start[0]) * amount,
+    start[1] + (end[1] - start[1]) * amount,
+    start[2] + (end[2] - start[2]) * amount,
+  ];
 }

@@ -20,11 +20,11 @@ Three WebGL2 passes run on every frame:
 
 | Pass | What it does |
 |---|---|
-| Repair | Removes dropout streaks by replacing outlier lines with the clean lines two above and below, hides the bottom static band, and applies colour correction |
-| Denoise | Edge-preserving spatial smoothing plus a temporal blend with the previous frame that backs off where there is motion |
-| Enhance | Realigns colour (tape records colour late), sharpens luma and tightens colour edges, upscales 2x, and draws the compare split |
+| Repair | Removes dropout streaks by replacing outlier lines with the clean lines two above and below, hides the bottom static band, and applies the colour correction |
+| Denoise | Edge-preserving 5 by 5 spatial smoothing plus a temporal blend with the previous frame that backs off where there is motion |
+| Enhance | Realigns colour (tape records colour late), sharpens luma and tightens colour edges, adds local contrast, upscales 2x, and draws the compare split with Original and Restored labels |
 
-Colour correction is measured from the video itself every 10 frames on a 64 by 48 sample: gray-world white balance per channel (gains limited to 0.55 to 1.8), plus black and white points from the 1.5th and 99th luma percentiles, smoothed over time. The measurement lives in `src/restore/colorStatistics.ts` and is unit tested. Because gray-world assumes the scene averages to gray, a scene dominated by one colour (a pink floor, for example) is only partly corrected; the colour correction slider lets you back it off.
+Colour correction is measured from the video itself every 10 frames on a 64 by 48 sample. The brightest 4% of pixels (white shirts, lights, signs) and the darkest 5% should be neutral, so any tint they carry is treated as the tape's colour cast and each channel's black and white point is pulled to remove it. The result is smoothed over time. The measurement lives in `src/restore/colorStatistics.ts` and is unit tested. Because it assumes the brightest pixels are white, a scene whose brightest area is genuinely coloured (a pink floor, for example) is only partly corrected; the colour correction slider lets you back it off.
 
 What it does not do: it cannot invent detail that was never recorded, and it does not correct the sideways wobble of unstable tape (time-base errors).
 

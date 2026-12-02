@@ -11,8 +11,9 @@ in vec2 v_texCoord;
 out vec4 fragColor;
 
 const vec3 LUMA_WEIGHTS = vec3(0.299, 0.587, 0.114);
-const float SPATIAL_EDGE_SENSITIVITY = 18.0;
-const float MAXIMUM_TEMPORAL_BLEND = 0.75;
+const float SPATIAL_EDGE_SENSITIVITY = 11.0;
+const int NEIGHBOUR_RADIUS = 2;
+const float MAXIMUM_TEMPORAL_BLEND = 0.8;
 const float MOTION_LOWER_BOUND = 0.04;
 const float MOTION_UPPER_BOUND = 0.16;
 
@@ -20,8 +21,8 @@ const float MOTION_UPPER_BOUND = 0.16;
 vec3 edgePreservingBlur(vec2 uv, vec3 centre) {
   vec3 weightedSum = centre;
   float totalWeight = 1.0;
-  for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
-    for (int columnOffset = -1; columnOffset <= 1; columnOffset++) {
+  for (int rowOffset = -NEIGHBOUR_RADIUS; rowOffset <= NEIGHBOUR_RADIUS; rowOffset++) {
+    for (int columnOffset = -NEIGHBOUR_RADIUS; columnOffset <= NEIGHBOUR_RADIUS; columnOffset++) {
       if (rowOffset == 0 && columnOffset == 0) {
         continue;
       }

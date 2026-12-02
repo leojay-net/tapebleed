@@ -154,9 +154,8 @@ export class RestorePipeline implements FramePipeline {
       u_texelSize: sourceTexelSize,
       u_cropFraction: this.settings.cropBottomLines / this.sourceHeight,
       u_dropoutRepair: this.settings.dropoutRepair,
-      u_channelGain: [...correction.channelGain],
-      u_blackPoint: correction.blackPoint,
-      u_whitePoint: correction.whitePoint,
+      u_channelBlackPoint: [...correction.channelBlackPoint],
+      u_channelWhitePoint: [...correction.channelWhitePoint],
     });
     this.repairPass.render(this.videoTexture, this.repairTarget.framebuffer, sourceViewport);
 

@@ -27,6 +27,8 @@ type UIState =
   | { type: 'exporting'; videoElement: HTMLVideoElement; progress: number }
   | { type: 'error'; message: string; details?: string };
 
+const DEFAULT_PREVIEW_ASPECT_RATIO = 16 / 9;
+
 function createPipeline(
   mode: ProcessingMode,
   canvas: HTMLCanvasElement,
@@ -51,6 +53,7 @@ export function TapebleedUI() {
   const [moodAvailable, setMoodAvailable] = useState(true);
   const [mode, setMode] = useState<ProcessingMode>('restore');
   const [restoreSettings, setRestoreSettings] = useState<RestoreSettings>(DEFAULT_RESTORE_SETTINGS);
+  const [previewAspectRatio, setPreviewAspectRatio] = useState(DEFAULT_PREVIEW_ASPECT_RATIO);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pipelineRef = useRef<FramePipeline | null>(null);
@@ -113,6 +116,7 @@ export function TapebleedUI() {
       }
 
       pipelineRef.current = pipelineResult.value;
+      setPreviewAspectRatio(videoElement.videoWidth / videoElement.videoHeight);
 
       audioChainRef.current = AudioChain.create(videoElement);
       audioChainRef.current.updateParameters(mode === 'restore' ? CLEAN_AUDIO_PARAMETERS : parameters);
@@ -328,7 +332,12 @@ export function TapebleedUI() {
               onRetry={handleRetry}
             />
           )}
-          <VideoPreview canvasRef={canvasRef} isActive={isPreviewActive} />
+          <VideoPreview
+            canvasRef={canvasRef}
+            isActive={isPreviewActive}
+            aspectRatio={previewAspectRatio}
+            compareSplit={mode === 'restore' ? restoreSettings.comparePosition : 0}
+          />
         </div>
 
         {(uiState.type === 'playing' || uiState.type === 'exporting') && (

@@ -13,10 +13,14 @@ in vec2 v_texCoord;
 out vec4 fragColor;
 
 const vec3 LUMA_WEIGHTS = vec3(0.299, 0.587, 0.114);
-const float LUMA_SHARPEN_GAIN = 1.6;
-const float CHROMA_SHARPEN_GAIN = 1.2;
+const float LUMA_SHARPEN_GAIN = 3.2;
+const float LUMA_SHARPEN_REACH_TEXELS = 1.6;
+const float CLARITY_REACH_TEXELS = 9.0;
+const float CLARITY_GAIN = 0.9;
+const float CONTRAST_CURVE_STRENGTH = 0.35;
+const float CHROMA_SHARPEN_GAIN = 1.8;
 const float CHROMA_BLUR_REACH_TEXELS = 3.0;
-const float SATURATION_RECOVERY = 0.25;
+const float SATURATION_RECOVERY = 0.2;
 const float DIVIDER_HALF_WIDTH = 0.0015;
 const vec3 DIVIDER_COLOR = vec3(1.0, 0.7, 0.28);
 
@@ -48,10 +52,20 @@ void main() {
   vec2 verticalStep = vec2(0.0, u_texelSize.y);
 
   float luma = dot(colorAt(uv), LUMA_WEIGHTS);
+  vec2 sharpReach = horizontalStep * LUMA_SHARPEN_REACH_TEXELS;
+  vec2 sharpReachVertical = verticalStep * LUMA_SHARPEN_REACH_TEXELS;
   float lumaBlur = 0.25 * (
-    dot(colorAt(uv + horizontalStep), LUMA_WEIGHTS) + dot(colorAt(uv - horizontalStep), LUMA_WEIGHTS) +
-    dot(colorAt(uv + verticalStep), LUMA_WEIGHTS) + dot(colorAt(uv - verticalStep), LUMA_WEIGHTS));
-  float sharpLuma = luma + (luma - lumaBlur) * LUMA_SHARPEN_GAIN * u_sharpness;
+    dot(colorAt(uv + sharpReach), LUMA_WEIGHTS) + dot(colorAt(uv - sharpReach), LUMA_WEIGHTS) +
+    dot(colorAt(uv + sharpReachVertical), LUMA_WEIGHTS) + dot(colorAt(uv - sharpReachVertical), LUMA_WEIGHTS));
+  vec2 clarityReach = horizontalStep * CLARITY_REACH_TEXELS;
+  vec2 clarityReachVertical = verticalStep * CLARITY_REACH_TEXELS;
+  float broadBlur = 0.25 * (
+    dot(colorAt(uv + clarityReach), LUMA_WEIGHTS) + dot(colorAt(uv - clarityReach), LUMA_WEIGHTS) +
+    dot(colorAt(uv + clarityReachVertical), LUMA_WEIGHTS) + dot(colorAt(uv - clarityReachVertical), LUMA_WEIGHTS));
+  float sharpLuma = luma + (luma - lumaBlur) * LUMA_SHARPEN_GAIN * u_sharpness
+    + (luma - broadBlur) * CLARITY_GAIN * u_sharpness;
+  float curved = smoothstep(0.0, 1.0, clamp(sharpLuma, 0.0, 1.0));
+  sharpLuma = mix(sharpLuma, curved, CONTRAST_CURVE_STRENGTH * u_sharpness);
 
   vec2 chromaUv = uv + horizontalStep * u_chromaShiftTexels;
   vec3 chroma = chromaAt(chromaUv);

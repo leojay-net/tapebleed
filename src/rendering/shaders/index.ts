@@ -19,7 +19,7 @@ export const RESTORE_DENOISE_SHADER = restoreDenoiseShader;
 export const RESTORE_ENHANCE_SHADER = restoreEnhanceShader;
 
 export const RESTORE_SHADER_UNIFORMS = {
-  REPAIR: ['u_inputTexture', 'u_texelSize', 'u_cropFraction', 'u_dropoutRepair', 'u_channelGain', 'u_blackPoint', 'u_whitePoint'],
+  REPAIR: ['u_inputTexture', 'u_texelSize', 'u_cropFraction', 'u_dropoutRepair', 'u_channelBlackPoint', 'u_channelWhitePoint'],
   DENOISE: ['u_inputTexture', 'u_historyTexture', 'u_texelSize', 'u_noiseReduction', 'u_hasHistory'],
   ENHANCE: ['u_inputTexture', 'u_originalTexture', 'u_comparePosition', 'u_cropFraction', 'u_texelSize', 'u_sharpness', 'u_chromaShiftTexels'],
 } as const;

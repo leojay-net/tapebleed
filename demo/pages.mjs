@@ -94,13 +94,29 @@ window.setCaption = function setCaption(text) { document.getElementById('demo-ca
 </script></body></html>`;
 }
 
-export function buildFinishedPage(fontDirectoryUrl, videoUrl) {
+export function buildFinishedPage(fontDirectoryUrl, originalVideoUrl, restoredVideoUrl) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Finished tape</title>
-<style>${fontFaces(fontDirectoryUrl)}${STYLE}</style></head><body>
-<video class="finished" src="${videoUrl}" autoplay muted loop playsinline></video>
+<style>${fontFaces(fontDirectoryUrl)}${STYLE}
+.pair { position: absolute; inset: 0 0 90px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+.pane { position: relative; background: #000; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.pane video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tag { position: absolute; top: 14px; left: 14px; padding: 6px 14px; border-radius: 6px; background: var(--bg); font: 700 24px "Rajdhani", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+.tag.original { color: var(--text); border: 1px solid #6a6a6a; }
+.tag.restored { color: var(--primary); border: 1px solid var(--primary); }
+</style></head><body>
+<div class="pair">
+  <div class="pane"><video id="original" src="${originalVideoUrl}" muted loop playsinline></video><span class="tag original">Original</span></div>
+  <div class="pane"><video id="restored" src="${restoredVideoUrl}" muted loop playsinline></video><span class="tag restored">Restored</span></div>
+</div>
 <div id="demo-caption"></div>
-<script>window.setCaption = function setCaption(text) { document.getElementById('demo-caption').textContent = text; };</script>
-</body></html>`;
+<script>
+window.setCaption = function setCaption(text) { document.getElementById('demo-caption').textContent = text; };
+window.startPair = function startPair() {
+  var videos = [document.getElementById('original'), document.getElementById('restored')];
+  videos.forEach(function rewind(video) { video.currentTime = 0; });
+  videos.forEach(function play(video) { video.play(); });
+};
+</script></body></html>`;
 }
 
 export const PITCH_SCENE_COUNT = SCENES.length;
